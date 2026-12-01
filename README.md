@@ -146,16 +146,16 @@ The firmware prints status over USB serial (115200 baud). At boot it waits up to
 ### State machine
 
 ```mermaid
-stateDiagram-v2
-    [*] --> INIT
-    INIT --> RUN: arms home, odometry origin set
-    RUN --> CAPTURE: ball confirmed under arms (5 consecutive checks)
-    CAPTURE --> SORT: arms scoop, feeder opens chamber
-    SORT --> RETURN: color confirmed
-    SORT --> RUN: no ball / unclear
-    RETURN --> FIRE: back at origin, facing opponent goal
-    FIRE --> RECOVER: red = shoot, green/blue = eject to own goal
-    RECOVER --> RUN: reverse 0.5 s
+flowchart TD
+    START([Power on]) --> INIT
+    INIT -->|"arms home,<br/>odometry origin set"| RUN
+    RUN -->|"ball confirmed under arms<br/>(5 consecutive checks)"| CAPTURE
+    CAPTURE -->|"arms scoop,<br/>feeder opens chamber"| SORT
+    SORT -->|"color confirmed"| RETURN
+    SORT -->|"no ball / unclear"| RUN
+    RETURN -->|"back at origin,<br/>facing opponent goal"| FIRE
+    FIRE -->|"red: shoot<br/>green/blue: eject to own goal"| RECOVER
+    RECOVER -->|"reverse 0.5 s"| RUN
 ```
 
 | State | What happens |
