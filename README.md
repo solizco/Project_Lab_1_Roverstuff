@@ -154,7 +154,7 @@ flowchart TD
     SORT -->|"color confirmed"| RETURN
     SORT -->|"no ball / unclear"| RUN
     RETURN -->|"back at origin,<br/>facing opponent goal"| FIRE
-    FIRE -->|"red: shoot<br/>green/blue: eject to own goal"| RECOVER
+    FIRE -->|"red: shoot<br/>green/blue: eject<br/>into own goal"| RECOVER
     RECOVER -->|"reverse 0.5 s"| RUN
 ```
 
