@@ -1,7 +1,7 @@
 #pragma once
 #include "color_sensor.h"
 
-// Ball handler — integrates color sensor, flywheel, and feeder servo.
+// Ball handler - integrates color sensor, flywheel, and feeder servo.
 //
 // Flow:
 //   STATE_CAPTURE → arms sweep down/up → feeder_open_chamber() → ball drops in
@@ -10,7 +10,7 @@
 //                     matching reads. Stores result. Turns off sensor LED.
 //                     Blocks until confirmed, EMPTY_LIMIT NONE reads,
 //                     MAX_READS total reads, or ERROR_LIMIT sensor errors.
-//   STATE_RETURN  → nav_return_to_origin() — ball rides in the open chamber
+//   STATE_RETURN  → nav_return_to_origin() - ball rides in the open chamber
 //   STATE_FIRE    → ball_handler_fire()
 //                     Restores sensor LED.
 //                     Fires feeder based on stored color:

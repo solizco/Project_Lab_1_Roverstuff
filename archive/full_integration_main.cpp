@@ -1,10 +1,10 @@
 /*
- * Rover Phase 4 — Full Integration
+ * Rover Phase 4 - Full Integration
  * Board:  Pico 2 (RP2350)
- * Camera: Arducam Mega 3MP (SPI) — 128x128 RGB565 red detection
- * ToF:    3x VL53L1X (I2C) — front left, front right, front middle
+ * Camera: Arducam Mega 3MP (SPI) - 128x128 RGB565 red detection
+ * ToF:    3x VL53L1X (I2C) - front left, front right, front middle
  * Ball:   MG995 arms + TCS3200 color sensor + feeder servo + flywheel
- * Drive:  Custom H-bridge (Guy) — placeholder pins
+ * Drive:  Custom H-bridge (Guy) - placeholder pins
  *
  * This is Phase 3 (vision + ToF + fusion) PLUS:
  *   - Top-level state machine (IDLE, INIT, RUN, CAPTURE, SORT, RECOVER, ESTOP)
@@ -74,7 +74,7 @@ static inline uint8_t rgb565_blue (uint8_t hi, uint8_t lo) { return (lo & 0x1F) 
 
 // ── Red detection thresholds ─────────────────────────────────────────────────
 // Absolute floor: r must be bright enough to be considered red at all.
-// Ratio check:    r must dominate g and b by RED_RATIO — catches dim reds
+// Ratio check:    r must dominate g and b by RED_RATIO - catches dim reds
 //                 while rejecting whites/grays where all channels are equal.
 // Keep RED_RATIO as an integer numerator with denominator 10 to avoid
 // any float math in the inner loop (e.g. 16 = 1.6x).
@@ -108,7 +108,7 @@ static VisionResult process_frame_rgb565(const uint8_t* frame_data) {
             uint8_t g = rgb565_green(hi, lo);
             uint8_t b = rgb565_blue (hi, lo);
  
-            // Integer ratio check — no float math in the inner loop.
+            // Integer ratio check - no float math in the inner loop.
             // r * 10 > g * 16  <==>  r > g * 1.6
             // Catches dim reds (low absolute r) that the old threshold missed,
             // rejects whites/grays where r ≈ g ≈ b.
@@ -166,7 +166,7 @@ static void read_camera_frame(ArducamCamera* cam,
 }
 
 // ============================================================
-//  TOF COLLISION AVOIDANCE — mixed L0X (FL/FR) + L1X (FM)
+//  TOF COLLISION AVOIDANCE - mixed L0X (FL/FR) + L1X (FM)
 //
 //  Pololu VL53L0X / VL53L1X communicate through a TwoWire shim.
 //  One TwoWire instance wraps the shared I2C0 bus.
@@ -182,10 +182,10 @@ static void read_camera_frame(ArducamCamera* cam,
 #define NUM_SENSORS       3
 #define VL53_DEFAULT_ADDR 0x29
 
-// Final reassigned addresses — must be unique and != 0x29
+// Final reassigned addresses - must be unique and != 0x29
 static const uint8_t SENSOR_ADDRS[NUM_SENSORS] = {0x30, 0x31, 0x32};
 
-// XSHUT GPIO pins — held LOW to keep sensor in hardware reset
+// XSHUT GPIO pins - held LOW to keep sensor in hardware reset
 static const uint8_t XSHUT_PINS[NUM_SENSORS] = {
     TOF_PIN_XSHUT_FL,   // FL  VL53L0X
     TOF_PIN_XSHUT_FR,   // FR  VL53L0X
@@ -237,7 +237,7 @@ static ToFSensor tof[NUM_SENSORS];
 // One TwoWire shim for the shared I2C bus
 static TwoWire Wire0(TOF_I2C);
 
-// Sensor objects — two L0X (FL, FR) and one L1X (FM)
+// Sensor objects - two L0X (FL, FR) and one L1X (FM)
 static VL53L0X sensorFL;
 static VL53L0X sensorFR;
 static VL53L1X sensorFM;
@@ -346,23 +346,23 @@ static bool init_all_tof() {
 }
 
 static void read_tof() {
-    // ── FL (VL53L0X) — blocking poll ─────────────────────────────────────────
+    // ── FL (VL53L0X) - blocking poll ─────────────────────────────────────────
     if (tof[0].initialized) {
         uint16_t d = sensorFL.readRangeContinuousMillimeters();
         if (!sensorFL.timeoutOccurred() && d > 0 && d < 8000) {
-            // Good read — reset stale counter and push into filter
+            // Good read - reset stale counter and push into filter
             tof[0].stale_count = 0;
             mf_add(&tof[0].filter, d);
             tof[0].filtered_mm = mf_get(&tof[0].filter);
         } else {
-            // Bad read — increment stale counter
+            // Bad read - increment stale counter
             tof[0].stale_count++;
             if (tof[0].stale_count > 5) {
                 // Sensor unresponsive for 5+ loops (~150ms at 30ms loop rate).
                 // Flush the filter so a stale STOP value doesn't freeze the rover.
-                // Default to 0 which classifies as ZONE_ERROR — not ZONE_STOP —
+                // Default to 0 which classifies as ZONE_ERROR - not ZONE_STOP -
                 // so the rover continues rather than reversing indefinitely.
-                printf("[TOF] FL: stale — flushing filter\n");
+                printf("[TOF] FL: stale - flushing filter\n");
                 stdio_flush();
                 mf_init(&tof[0].filter);
                 tof[0].filtered_mm = 0;
@@ -374,7 +374,7 @@ static void read_tof() {
         tof[0].zone = ZONE_ERROR;
     }
  
-    // ── FR (VL53L0X) — blocking poll ─────────────────────────────────────────
+    // ── FR (VL53L0X) - blocking poll ─────────────────────────────────────────
     if (tof[1].initialized) {
         uint16_t d = sensorFR.readRangeContinuousMillimeters();
         if (!sensorFR.timeoutOccurred() && d > 0 && d < 8000) {
@@ -384,7 +384,7 @@ static void read_tof() {
         } else {
             tof[1].stale_count++;
             if (tof[1].stale_count > 5) {
-                printf("[TOF] FR: stale — flushing filter\n");
+                printf("[TOF] FR: stale - flushing filter\n");
                 stdio_flush();
                 mf_init(&tof[1].filter);
                 tof[1].filtered_mm = 0;
@@ -396,11 +396,11 @@ static void read_tof() {
         tof[1].zone = ZONE_ERROR;
     }
  
-    // ── FM (VL53L1X) — non-blocking poll ─────────────────────────────────────
+    // ── FM (VL53L1X) - non-blocking poll ─────────────────────────────────────
     // dataReady() reads the interrupt flag. read(false) fetches the measurement
     // and clears the interrupt without blocking.
     // For FM we use a longer stale threshold (10 loops) because dataReady()
-    // legitimately returns false between 55ms measurement periods — that is
+    // legitimately returns false between 55ms measurement periods - that is
     // not a fault, just normal timing. We only flush if we get actual bad
     // reads, not just "not ready yet".
     if (tof[2].initialized) {
@@ -414,7 +414,7 @@ static void read_tof() {
                 // dataReady() fired but the read was bad
                 tof[2].stale_count++;
                 if (tof[2].stale_count > 10) {
-                    printf("[TOF] FM: stale — flushing filter\n");
+                    printf("[TOF] FM: stale - flushing filter\n");
                     stdio_flush();
                     mf_init(&tof[2].filter);
                     tof[2].filtered_mm = 0;
@@ -422,7 +422,7 @@ static void read_tof() {
                 }
             }
         }
-        // If dataReady() is false, do NOT touch stale_count — that is just
+        // If dataReady() is false, do NOT touch stale_count - that is just
         // normal inter-measurement timing, not a sensor fault.
         tof[2].zone = classify(tof[2].filtered_mm);
     } else {
@@ -489,7 +489,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
                                   const CollisionResult& collision) {
     DriveCommand cmd = {0.0f, 0.0f, MODE_STOP};
 
-    // Front blocked — reverse away, steer toward the more open side
+    // Front blocked - reverse away, steer toward the more open side
     if (collision.front_blocked) {
         cmd.mode         = MODE_REVERSE;
         cmd.linear_speed = SPEED_REVERSE;
@@ -525,20 +525,20 @@ static DriveCommand compute_drive(const VisionResult&    vision,
         return cmd;
     }
 
-    // Search — spin in place then sweep forward
+    // Search - spin in place then sweep forward
     target_lost_count++;
     cmd.mode = MODE_SEARCH;
 
     if (target_lost_count < 10) {
-        // Coast forward briefly — ball likely still ahead, just missed by camera
+        // Coast forward briefly - ball likely still ahead, just missed by camera
         cmd.linear_speed = SPEED_SLOW;
         cmd.turn_rate    = 0.0f;
     } else if (target_lost_count < 30) {
-        // Slow forward sweep — scan while still moving toward last known position
+        // Slow forward sweep - scan while still moving toward last known position
         cmd.linear_speed = SPEED_SLOW * 0.5f;
         cmd.turn_rate    = TURN_SEARCH * 0.4f;
     } else {
-        // Full spin search — ball is genuinely lost
+        // Full spin search - ball is genuinely lost
         cmd.linear_speed = 0.0f;
         cmd.turn_rate    = ((target_lost_count / 50) % 2 == 0)
                         ? TURN_SEARCH : -TURN_SEARCH;
@@ -574,7 +574,7 @@ static const char* state_name(RoverState s) {
     return "?";
 }
 
-// CHANGE 5: Removed CAPTURE_PIXEL_THRESHOLD, CAPTURE_DRIVE_MS, CAPTURE_SPEED —
+// CHANGE 5: Removed CAPTURE_PIXEL_THRESHOLD, CAPTURE_DRIVE_MS, CAPTURE_SPEED -
 // FM ToF is now the capture trigger and CAPTURE no longer drives forward.
 static const uint32_t RECOVER_DRIVE_MS = 500;
 static const float    RECOVER_SPEED    = -0.40f;
@@ -618,7 +618,7 @@ static void blink_n(int n, uint32_t ms) {
 
 int main()
 {
-    // Pull all motor pins LOW immediately — prevents float-driven spin at boot.
+    // Pull all motor pins LOW immediately - prevents float-driven spin at boot.
     // This must happen before stdio_init_all / USB wait.
     gpio_init(MOTOR_L_PIN_IN3); gpio_set_dir(MOTOR_L_PIN_IN3, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN3, 0);
     gpio_init(MOTOR_L_PIN_IN4); gpio_set_dir(MOTOR_L_PIN_IN4, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN4, 0);
@@ -626,7 +626,7 @@ int main()
     gpio_init(MOTOR_R_PIN_IN2); gpio_set_dir(MOTOR_R_PIN_IN2, GPIO_OUT); gpio_put(MOTOR_R_PIN_IN2, 0);
 
     // Pull all ToF XSHUT pins LOW immediately. Both VL53L0X and VL53L1X have
-    // an internal pull-up on XSHUT — if left floating they boot together at
+    // an internal pull-up on XSHUT - if left floating they boot together at
     // 0x29 and collide on the bus before we can assign unique addresses.
     gpio_init(TOF_PIN_XSHUT_FL); gpio_set_dir(TOF_PIN_XSHUT_FL, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FL, 0);
     gpio_init(TOF_PIN_XSHUT_FR); gpio_set_dir(TOF_PIN_XSHUT_FR, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FR, 0);
@@ -654,7 +654,7 @@ int main()
     stdio_flush();
 
     // ── I2C init for ToF sensors ──────────────────────────────────────────────
-    // GPIO function must be set BEFORE Wire0.begin() — not after
+    // GPIO function must be set BEFORE Wire0.begin() - not after
     gpio_set_function(TOF_PIN_SDA, GPIO_FUNC_I2C);
     gpio_set_function(TOF_PIN_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(TOF_PIN_SDA);
@@ -705,7 +705,7 @@ int main()
     printf("[TOF] Initializing sensors...\n");
     stdio_flush();
     if (!init_all_tof()) {
-        printf("[WARN] Not all ToF sensors initialized — continuing\n");
+        printf("[WARN] Not all ToF sensors initialized - continuing\n");
         stdio_flush();
     }
 
@@ -799,7 +799,7 @@ int main()
                 CollisionResult collision = get_collision();
                 cmd = compute_drive(vision, collision);
 
-                // CHANGE 6: Capture trigger replaced — camera centers ball in TRACK mode,
+                // CHANGE 6: Capture trigger replaced - camera centers ball in TRACK mode,
                 // FM ToF physically confirms ball is in arm capture position (45-100mm).
                 // FL/FR both clear ensures it is a ball and not another rover.
                 if (cmd.mode == MODE_TRACK && collision.ball_in_capture_zone) {
@@ -819,7 +819,7 @@ int main()
                 // CHANGE 7: CAPTURE no longer drives forward.
                 // Ball is already in position confirmed by FM ToF.
                 // Stop motors, lower arm onto ball, raise arm to drop ball into funnel.
-                // FM readings are ignored during this sequence — arm briefly blocks sensor.
+                // FM readings are ignored during this sequence - arm briefly blocks sensor.
                 motors_stop();
                 printf("[STATE] CAPTURE - lowering arm\n"); stdio_flush();
                 arms_sweep(ARMS_ROM_MAX, ARMS_ROM_MIN);  // lower onto ball
@@ -844,7 +844,7 @@ int main()
             }
 
             case STATE_RECOVER: {
-                // CHANGE 8: Removed danger_rear check — no rear ToF, open arena.
+                // CHANGE 8: Removed danger_rear check - no rear ToF, open arena.
                 // Pure time-based reverse only.
                 cmd.linear_speed = RECOVER_SPEED;
                 cmd.turn_rate    = 0.0f;

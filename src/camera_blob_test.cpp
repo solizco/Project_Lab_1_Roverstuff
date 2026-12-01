@@ -1,23 +1,23 @@
 /*
- * Rover Phase 1B — Arducam Mega Vision System
+ * Rover Phase 1B - Arducam Mega Vision System
  * Board:  Pico 2 (RP2350)
  * Camera: Arducam Mega 3MP (SPI)
  *
  * THREE MODES (compile-time switch):
- *   MODE_STREAM_JPEG    — JPEG to PC visualizer
- *   MODE_ONDEVICE_RGB   — Detection, text output only (serial monitor)
- *   MODE_RGB_DEBUG      — Detection + stream frame to PC visualizer
+ *   MODE_STREAM_JPEG    - JPEG to PC visualizer
+ *   MODE_ONDEVICE_RGB   - Detection, text output only (serial monitor)
+ *   MODE_RGB_DEBUG      - Detection + stream frame to PC visualizer
  *
  * Detection: grid density + two-pass cluster centroid.
  *   Pass 1: 16x16 grid of 8x8 cells. Densest cell = closest ball.
- *            Works with multiple balls — each ball lands in its own cell.
+ *            Works with multiple balls - each ball lands in its own cell.
  *   Pass 2: tight cluster within CLUSTER_RADIUS=20 of densest cell center.
  *            Small radius ensures only ONE ball's pixels are collected,
  *            preventing two nearby balls from merging into one huge bbox.
  *
  * Color detection: channel difference + absolute ceiling.
- *   Red: diff > 60 AND g < 80 AND b < 80 — rejects skin (g=120) and brown.
- *   Green/Blue: diff > 35 — works at field distance under ECE 101 lighting.
+ *   Red: diff > 60 AND g < 80 AND b < 80 - rejects skin (g=120) and brown.
+ *   Green/Blue: diff > 35 - works at field distance under ECE 101 lighting.
  *
  * MODE_RGB_DEBUG packet format:
  *   [0xFF 0xCC]           start
@@ -69,7 +69,7 @@ static void blink_n(int n, uint32_t ms) {
 }
 
 // =========================================================================
-//  DETECTION — shared by all non-JPEG modes
+//  DETECTION - shared by all non-JPEG modes
 // =========================================================================
 #if defined(MODE_ONDEVICE_RGB) || defined(MODE_RGB_DEBUG)
 
@@ -81,7 +81,7 @@ static void blink_n(int n, uint32_t ms) {
 // ── Detection filters ─────────────────────────────────────────────────────────
 #define MIN_COLOR_PIX      2     // distant ball at 6ft may only be 2-4 pixels
 #define MAX_COLOR_PIX  12000     // close-up ball can fill most of 128x128
-#define MAX_ASPECT       1.6f    // bbox w/h — balls are round
+#define MAX_ASPECT       1.6f    // bbox w/h - balls are round
 #define MIN_FILL         0.45f   // colored pix / bbox area
 // CLUSTER_RADIUS=20: small enough that two balls 50px apart don't merge.
 // A single close-up ball fits within 20px of its grid cell center.
@@ -102,8 +102,8 @@ struct VisionResult {
 // Red:   diff > 60 AND g < 80 AND b < 80
 //        Skin: R=180 G=120 B=100 → g=120 FAILS g<80 ✓
 //        Red ball: R=216 G=48 B=48 → diff=168 g=48 PASSES ✓
-// Green: diff > 35 — floor tile and walls are neutral, won't pass
-// Blue:  diff > 35 / > 25 — same
+// Green: diff > 35 - floor tile and walls are neutral, won't pass
+// Blue:  diff > 35 / > 25 - same
 static inline bool rgb565_is_ball_color(uint8_t hi, uint8_t lo) {
     uint8_t r = (hi & 0xF8);
     uint8_t g = ((hi & 0x07) << 5) | ((lo & 0xE0) >> 3);
@@ -112,7 +112,7 @@ static inline bool rgb565_is_ball_color(uint8_t hi, uint8_t lo) {
     uint8_t mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
     if (mx < 40) return false;
 
-    // Red: strict — rejects skin and brown clothing
+    // Red: strict - rejects skin and brown clothing
     if (r >= 90 && (int)r - (int)g > 60 && (int)r - (int)b > 60
         && g < 80 && b < 80) return true;
 
@@ -147,7 +147,7 @@ static VisionResult process_frame_blob(const uint8_t* frame_data) {
         }
     }
 
-    // Find densest cell — closest/largest ball wins
+    // Find densest cell - closest/largest ball wins
     int best_count = 0, best_gy = 0, best_gx = 0;
     for (int gy = 0; gy < GROWS; gy++) {
         for (int gx = 0; gx < GCOLS; gx++) {
@@ -167,7 +167,7 @@ static VisionResult process_frame_blob(const uint8_t* frame_data) {
     float cy = (best_gy + 0.5f) * CELL;
 
     // ── Pass 2: cluster within CLUSTER_RADIUS ────────────────────────────────
-    // Radius=20 keeps each ball isolated — two balls 50px apart won't merge.
+    // Radius=20 keeps each ball isolated - two balls 50px apart won't merge.
     const float R2 = CLUSTER_RADIUS * CLUSTER_RADIUS;
     int     x_min = FRAME_W, y_min = FRAME_H;
     int     x_max = -1,      y_max = -1;

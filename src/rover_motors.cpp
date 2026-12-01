@@ -23,7 +23,7 @@ static void setup_pwm_pin(uint pin, uint* slice, uint* chan) {
     pwm_set_enabled(*slice, true);
 }
 
-// ── Debug helper — print full slice state ────────────────────────────────────
+// ── Debug helper - print full slice state ────────────────────────────────────
 static void dump_slice(const char* label, uint pin, uint slice, uint chan) {
     // Read the current duty level for this channel
     // pwm_hw->slice[s].cc holds both channels: bits 0-15 = chan A, bits 16-31 = chan B

@@ -40,12 +40,12 @@ class WheelEncoder {
 public:
     WheelEncoder() {}
 
-    // Call once at startup — configures GPIOs and attaches IRQs.
+    // Call once at startup - configures GPIOs and attaches IRQs.
     void init();
 
     // ── Direction control ─────────────────────────────────────────────────────
     // Call whenever motor direction changes so tick sign stays correct.
-    // +1 forward, -1 reverse, 0 stopped — mirrors Finn's left_dir / right_dir.
+    // +1 forward, -1 reverse, 0 stopped - mirrors Finn's left_dir / right_dir.
     void set_left_dir(int d)  { left_dir_  = d; }
     void set_right_dir(int d) { right_dir_ = d; }
 
@@ -75,10 +75,10 @@ public:
 
     // ── Odometry ──────────────────────────────────────────────────────────────
     // Call from main loop (never from ISR).
-    // Takes an IRQ-safe snapshot of ticks then computes pose — matches Finn's
+    // Takes an IRQ-safe snapshot of ticks then computes pose - matches Finn's
     // machine.disable_irq() pattern in update_odometry().
     void update_odometry() {
-        // Atomic snapshot — mirrors Finn's machine.disable_irq() block
+        // Atomic snapshot - mirrors Finn's machine.disable_irq() block
         uint32_t s = save_and_disable_interrupts();
         int32_t  cur_left  = enc_left_ticks_;
         int32_t  cur_right = enc_right_ticks_;
@@ -122,7 +122,7 @@ public:
         return a;
     }
 
-    // ── ISR callbacks — called from gpio IRQ shim, do not call directly ───────
+    // ── ISR callbacks - called from gpio IRQ shim, do not call directly ───────
     void _isr_left(uint /*gpio*/, uint32_t /*events*/) {
         uint32_t now = time_us_32();
         if ((now - last_left_time_) > DEBOUNCE_US) {

@@ -100,7 +100,7 @@ def detect_red_ball(bgr_frame):
 
 
 def run_jpeg_mode(ser, scale):
-    print("[MODE] JPEG streaming — PC-side detection")
+    print("[MODE] JPEG streaming - PC-side detection")
     cv2.namedWindow('Rover Vision', cv2.WINDOW_NORMAL)
 
     frame_count = 0
@@ -261,7 +261,7 @@ def read_rgb_debug_frame(ser):
 
 
 def run_rgb_debug_mode(ser, scale):
-    print("[MODE] RGB565 blob debug — Pico saturation blob detection + PC display")
+    print("[MODE] RGB565 blob debug - Pico saturation blob detection + PC display")
     cv2.namedWindow('Rover Vision (Blob Detection)', cv2.WINDOW_NORMAL)
 
     frame_count = 0
@@ -423,11 +423,11 @@ def main():
             else:
                 run_rgb_debug_mode(ser, args.scale)
 
-            # User pressed 'q' — exit cleanly
+            # User pressed 'q' - exit cleanly
             break
 
         except serial.SerialException as e:
-            print(f"[WARN] Serial error: {e} — retrying in 2s...")
+            print(f"[WARN] Serial error: {e} - retrying in 2s...")
             try:
                 ser.close()
             except Exception:

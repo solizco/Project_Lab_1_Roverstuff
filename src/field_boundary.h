@@ -31,8 +31,8 @@ static constexpr uint PIN_ROLE_SW   = mode_switch;
 static constexpr uint PIN_CORNER_SW = corner_orientation_switch;
 
 // ── Field dimensions (mm) ────────────────────────────────────────────────────
-static constexpr float FIELD_L_MM = 3658.0f;   // 12ft — forward X axis
-static constexpr float FIELD_W_MM = 2134.0f;   // 7ft  — lateral Y axis
+static constexpr float FIELD_L_MM = 3658.0f;   // 12ft - forward X axis
+static constexpr float FIELD_W_MM = 2134.0f;   // 7ft  - lateral Y axis
 static constexpr float HALF_L_MM  = FIELD_L_MM / 2.0f;  // 1829mm centerline
 
 // ── Goal geometry ─────────────────────────────────────────────────────────────
@@ -90,7 +90,7 @@ public:
     }
 
     // ── Origin accessors ──────────────────────────────────────────────────────
-    // X is always the same — 457mm forward from own wall.
+    // X is always the same - 457mm forward from own wall.
     // Y depends on corner: RIGHT corner is near Y=0, LEFT is near Y=2134.
     float origin_x() const { return ORIGIN_X_MM; }
     float origin_y() const {
@@ -138,7 +138,7 @@ public:
             --escape_ticks_rem_;
 
             if (hit_y_lo || hit_y_hi) {
-                // ── Lateral wall hit — turn to face field center ──────────────
+                // ── Lateral wall hit - turn to face field center ──────────────
                 // Target heading points toward center Y (FIELD_W_MM/2) from
                 // current position. This is a 180-style pivot away from wall.
                 float center_y    = FIELD_W_MM / 2.0f;
@@ -148,13 +148,13 @@ public:
                 while (err < -(float)M_PI) err += 2.0f * (float)M_PI;
                 float turn = clampf(err / (float)M_PI, -1.0f, 1.0f);
 
-                // Spin to face center — forward drive + strong turn
+                // Spin to face center - forward drive + strong turn
                 cmd.left   =  0.5f + turn * 0.5f;
                 cmd.right  =  0.5f - turn * 0.5f;
                 cmd.active = true;
 
             } else {
-                // ── X wall hit (own goal or opponent/centerline) — reverse straight
+                // ── X wall hit (own goal or opponent/centerline) - reverse straight
                 cmd.left   = -0.6f;
                 cmd.right  = -0.6f;
                 cmd.active = true;
@@ -170,7 +170,7 @@ public:
     } else {
     escaping_         = false;
     escape_ticks_rem_ = 0;
-    // Warn zone — nudge toward safe area without committing to a direction
+    // Warn zone - nudge toward safe area without committing to a direction
     // turn_toward_safe already accounts for which wall we're near
     float turn = turn_toward_safe(x, y, theta) * 0.5f;
     // Spin toward the safe area; once roughly facing it, creep forward so the

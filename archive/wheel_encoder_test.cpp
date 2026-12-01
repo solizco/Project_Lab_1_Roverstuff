@@ -1,9 +1,9 @@
 // =============================================================================
 // encoder_test.cpp
 //
-// Full navigation test — direct C++ translation of Finn's nav_test.py rev 2.
+// Full navigation test - direct C++ translation of Finn's nav_test.py rev 2.
 //
-// All pin assignments pulled from config_pins.h — no hardcoded GP numbers.
+// All pin assignments pulled from config_pins.h - no hardcoded GP numbers.
 //
 // Motor pins (from config_pins.h):
 //   MOTOR_L_PIN_IN3 = GP26  (left  forward PWM, slice5 chanA)
@@ -13,9 +13,9 @@
 //
 // Encoder pins (from config_pins.h):
 //   ENC_PIN_LEFT  = GP2
-//   ENC_PIN_RIGHT = GP3   (no conflict — GP3 is free in current config_pins.h)
+//   ENC_PIN_RIGHT = GP3   (no conflict - GP3 is free in current config_pins.h)
 //
-// Build target — add to CMakeLists.txt:
+// Build target - add to CMakeLists.txt:
 //   add_executable(encoder_test encoder_test.cpp wheel_encoder.cpp)
 //   target_link_libraries(encoder_test pico_stdlib hardware_gpio hardware_pwm)
 //   pico_enable_stdio_usb(encoder_test 1)
@@ -69,7 +69,7 @@ static void pwm_duty(uint pin, uint32_t duty) {
 static WheelEncoder enc;
 
 // =============================================================================
-// Motor primitives — all pins from config_pins.h
+// Motor primitives - all pins from config_pins.h
 // =============================================================================
 
 static void _set_left(uint32_t fwd, uint32_t rev) {
@@ -139,7 +139,7 @@ static void print_status(const char* label) {
 }
 
 // =============================================================================
-// drive_ticks — proportional trim, mirrors Finn's drive_ticks()
+// drive_ticks - proportional trim, mirrors Finn's drive_ticks()
 // =============================================================================
 static void drive_ticks(int32_t ticks,
                         uint32_t speed = DRIVE_SPEED,
@@ -175,7 +175,7 @@ static void drive_ticks(int32_t ticks,
 }
 
 // =============================================================================
-// rotate_to — mirrors Finn's rotate_to()
+// rotate_to - mirrors Finn's rotate_to()
 // =============================================================================
 static void rotate_to(float target_theta,
                       uint32_t speed = TURN_SPEED,
@@ -207,7 +207,7 @@ static void rotate_by(float degrees, uint32_t speed = TURN_SPEED) {
 }
 
 // =============================================================================
-// drive_to_origin — mirrors Finn's rev 2 drive_to_origin()
+// drive_to_origin - mirrors Finn's rev 2 drive_to_origin()
 // =============================================================================
 static void drive_to_origin(uint32_t speed = DRIVE_SPEED) {
     printf("\n-- Returning to origin ------------------------------------------\n");
@@ -273,7 +273,7 @@ static void drive_to_origin(uint32_t speed = DRIVE_SPEED) {
 }
 
 // =============================================================================
-// run — mirrors Finn's run()
+// run - mirrors Finn's run()
 // =============================================================================
 static void run() {
     enc.reset_ticks();
@@ -284,7 +284,7 @@ static void run() {
     const int32_t ticks_200mm = (int32_t)(200.0f / MM_PER_TICK);
 
     printf("======================================================================\n");
-    printf("NAV TEST — origin set at current position\n");
+    printf("NAV TEST - origin set at current position\n");
     printf("Motor: L_FWD=GP%d L_REV=GP%d R_FWD=GP%d R_REV=GP%d\n",
            MOTOR_L_PIN_IN3, MOTOR_L_PIN_IN4, MOTOR_R_PIN_IN1, MOTOR_R_PIN_IN2);
     printf("Enc:   LEFT=GP%d RIGHT=GP%d\n", ENC_PIN_LEFT, ENC_PIN_RIGHT);
@@ -341,13 +341,13 @@ int main() {
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
 
-    // Pull motor pins LOW immediately — prevents float-driven spin at boot
+    // Pull motor pins LOW immediately - prevents float-driven spin at boot
     gpio_init(MOTOR_L_PIN_IN3); gpio_set_dir(MOTOR_L_PIN_IN3, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN3, 0);
     gpio_init(MOTOR_L_PIN_IN4); gpio_set_dir(MOTOR_L_PIN_IN4, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN4, 0);
     gpio_init(MOTOR_R_PIN_IN1); gpio_set_dir(MOTOR_R_PIN_IN1, GPIO_OUT); gpio_put(MOTOR_R_PIN_IN1, 0);
     gpio_init(MOTOR_R_PIN_IN2); gpio_set_dir(MOTOR_R_PIN_IN2, GPIO_OUT); gpio_put(MOTOR_R_PIN_IN2, 0);
 
-    // Wait up to 3s for USB CDC — battery-safe, won't block forever
+    // Wait up to 3s for USB CDC - battery-safe, won't block forever
     uint32_t usb_start = time_us_32();
     while (!stdio_usb_connected()) {
         if ((time_us_32() - usb_start) > 3000000u) break;
@@ -374,7 +374,7 @@ int main() {
     // ── Encoder init ──────────────────────────────────────────────────────────
     enc.init();
 
-    printf("System ready — starting nav route in 2 seconds...\n");
+    printf("System ready - starting nav route in 2 seconds...\n");
     printf("MM_PER_TICK = %.4f mm\n", MM_PER_TICK);
     stdio_flush();
     gpio_put(LED_PIN, 1);

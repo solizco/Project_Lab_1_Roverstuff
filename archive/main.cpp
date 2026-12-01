@@ -1,10 +1,10 @@
 /*
- * Rover Phase 4 — Full Integration
+ * Rover Phase 4 - Full Integration
  * Board:  Pico 2 (RP2350)
- * Camera: Arducam Mega 3MP (SPI) — 128x128 RGB565 red detection
+ * Camera: Arducam Mega 3MP (SPI) - 128x128 RGB565 red detection
  * ToF:    2x VL53L0X (FL, FR) + 1x VL53L1X (FM) on shared I2C0
  * Ball:   MG995 arms + TCS3200 color sensor + feeder servo + flywheel
- * Drive:  Custom H-bridge (Guy) — placeholder pins
+ * Drive:  Custom H-bridge (Guy) - placeholder pins
  *
  * This is Phase 3 (vision + ToF + fusion) PLUS:
  *   - Top-level state machine (IDLE, INIT, RUN, CAPTURE, SORT, RECOVER, ESTOP)
@@ -60,7 +60,7 @@
 
 // Pololu-style C++ sensor classes (require a TwoWire / Wire shim for Pico SDK).
 // The shim must implement: beginTransmission, write, endTransmission,
-// requestFrom, read — wrapping i2c_write_blocking / i2c_read_blocking.
+// requestFrom, read - wrapping i2c_write_blocking / i2c_read_blocking.
 #include "Wire.h"   // project-level TwoWire wrapper
 #include "VL53L0X.h"
 #include "VL53L1X.h"
@@ -162,7 +162,7 @@ static void read_camera_frame(ArducamCamera* cam, uint8_t* frame_buf, uint8_t* r
 }
 
 // ============================================================
-//  TOF COLLISION AVOIDANCE — mixed L0X (FL/FR) + L1X (FM)
+//  TOF COLLISION AVOIDANCE - mixed L0X (FL/FR) + L1X (FM)
 //
 //  The Pololu VL53L0X / VL53L1X classes communicate through a
 //  TwoWire object.  We create one shim instance for the shared
@@ -185,7 +185,7 @@ static void read_camera_frame(ArducamCamera* cam, uint8_t* frame_buf, uint8_t* r
 // Final reassigned addresses (one per slot, must be unique and != 0x29)
 static const uint8_t SENSOR_ADDRS[NUM_SENSORS] = {0x30, 0x31, 0x32};
 
-// XSHUT GPIO pins — held LOW to keep each sensor in hardware reset
+// XSHUT GPIO pins - held LOW to keep each sensor in hardware reset
 static const uint8_t XSHUT_PINS[NUM_SENSORS] = {
     TOF_PIN_XSHUT_FL,   // FL  VL53L0X
     TOF_PIN_XSHUT_FR,   // FR  VL53L0X
@@ -236,7 +236,7 @@ static ToFSensor tof[NUM_SENSORS];
 // One TwoWire shim for the shared I2C bus (constructed with pico-sdk i2c_inst_t*)
 static TwoWire Wire0(TOF_I2C);
 
-// Sensor objects — two L0X (FL, FR) and one L1X (FM)
+// Sensor objects - two L0X (FL, FR) and one L1X (FM)
 static VL53L0X sensorFL;
 static VL53L0X sensorFR;
 static VL53L1X sensorFM;
@@ -248,7 +248,7 @@ static DistanceZone classify(uint16_t mm) {
     return ZONE_CLEAR;
 }
 
-// CHANGE 2: CollisionResult — removed danger_rear/rr_mm/rr_zone,
+// CHANGE 2: CollisionResult - removed danger_rear/rr_mm/rr_zone,
 // added ball_in_capture_zone/fm_mm/fm_zone and FM threshold defines
 #define FM_CAPTURE_MIN_MM  45   // ball must be at least this close
 #define FM_CAPTURE_MAX_MM  100  // ball must be no further than this
@@ -461,7 +461,7 @@ static bool init_all_tof() {
 
 // ── Read all sensors, dispatching per type ───────────────────────────────────
 // L0X: readRangeContinuousMillimeters() polls the interrupt flag internally
-//      and blocks until data is ready — acceptable at ~20 Hz loop rate.
+//      and blocks until data is ready - acceptable at ~20 Hz loop rate.
 // L1X: read(false) is non-blocking; we only update the median filter when
 //      dataReady() confirms a fresh measurement has arrived.
 static void read_tof() {
@@ -489,7 +489,7 @@ static void read_tof() {
         tof[1].zone = ZONE_ERROR;
     }
 
-    // ── FM (VL53L1X) — non-blocking poll ──
+    // ── FM (VL53L1X) - non-blocking poll ──
     // dataReady() reads the GPIO interrupt line; read(false) fetches the result
     // and clears the interrupt without blocking if called only when ready.
     if (tof[2].initialized) {
@@ -506,7 +506,7 @@ static void read_tof() {
     }
 }
 
-// CHANGE 3: get_collision() — replaced rr with fm, added ball_in_capture_zone logic
+// CHANGE 3: get_collision() - replaced rr with fm, added ball_in_capture_zone logic
 static CollisionResult get_collision() {
     CollisionResult c;
     c.fl_mm   = tof[0].filtered_mm;
@@ -559,7 +559,7 @@ static const float TURN_SEARCH   = 0.8f;
 static uint32_t target_lost_count = 0;
 static const uint32_t SEARCH_TIMEOUT = 500;
 
-// CHANGE 4: compute_drive() — removed danger_rear boxed-in STOP case.
+// CHANGE 4: compute_drive() - removed danger_rear boxed-in STOP case.
 // Front blocked always reverses since there is no rear sensor.
 static DriveCommand compute_drive(const VisionResult& vision, const CollisionResult& collision) {
     DriveCommand cmd = {0.0f, 0.0f, MODE_STOP};
@@ -645,7 +645,7 @@ static const char* state_name(RoverState s) {
     return "?";
 }
 
-// CHANGE 5: Removed CAPTURE_PIXEL_THRESHOLD, CAPTURE_DRIVE_MS, CAPTURE_SPEED —
+// CHANGE 5: Removed CAPTURE_PIXEL_THRESHOLD, CAPTURE_DRIVE_MS, CAPTURE_SPEED -
 // FM ToF is now the capture trigger and CAPTURE no longer drives forward.
 static const uint32_t RECOVER_DRIVE_MS = 500;
 static const float    RECOVER_SPEED    = -0.40f;
@@ -696,7 +696,7 @@ int main()
     gpio_init(MOTOR_R_PIN_IN2); gpio_set_dir(MOTOR_R_PIN_IN2, GPIO_OUT); gpio_put(MOTOR_R_PIN_IN2, 0);
 
     // Pull all ToF XSHUT pins LOW immediately. Both VL53L0X and VL53L1X have
-    // an internal pull-up on XSHUT — if left floating during the USB-wait
+    // an internal pull-up on XSHUT - if left floating during the USB-wait
     // loop below, all sensors boot together at 0x29 and collide on the bus.
     // This must happen BEFORE stdio_init_all / USB wait.
     gpio_init(TOF_PIN_XSHUT_FL); gpio_set_dir(TOF_PIN_XSHUT_FL, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FL, 0);
@@ -865,7 +865,7 @@ int main()
                 CollisionResult collision = get_collision();
                 cmd = compute_drive(vision, collision);
 
-                // CHANGE 6: Capture trigger replaced — camera centers ball in TRACK mode,
+                // CHANGE 6: Capture trigger replaced - camera centers ball in TRACK mode,
                 // FM ToF physically confirms ball is in arm capture position (45-100mm).
                 // FL/FR both clear ensures it is a ball and not another rover.
                 if (cmd.mode == MODE_TRACK && collision.ball_in_capture_zone) {
@@ -885,7 +885,7 @@ int main()
                 // CHANGE 7: CAPTURE no longer drives forward.
                 // Ball is already in position confirmed by FM ToF.
                 // Stop motors, lower arm onto ball, raise arm to drop ball into funnel.
-                // FM readings are ignored during this sequence — arm briefly blocks sensor.
+                // FM readings are ignored during this sequence - arm briefly blocks sensor.
                 motors_stop();
                 printf("[STATE] CAPTURE - lowering arm\n"); stdio_flush();
                 arms_sweep(ARMS_ROM_MAX, ARMS_ROM_MIN);  // lower onto ball
@@ -910,7 +910,7 @@ int main()
             }
 
             case STATE_RECOVER: {
-                // CHANGE 8: Removed danger_rear check — no rear ToF, open arena.
+                // CHANGE 8: Removed danger_rear check - no rear ToF, open arena.
                 // Pure time-based reverse only.
                 cmd.linear_speed = RECOVER_SPEED;
                 cmd.turn_rate    = 0.0f;

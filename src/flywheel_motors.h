@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-// Flywheel driver — H-bridge
+// Flywheel driver - H-bridge
 //   FLYWHEEL_PIN_IN3 (GP20) = direction, held LOW permanently (forward)
 //   FLYWHEEL_PIN_IN4 (GP21) = PWM speed control (20 kHz)
 //

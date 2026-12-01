@@ -1,13 +1,13 @@
 /*
- * Rover Phase 1B — Arducam Mega Vision System
+ * Rover Phase 1B - Arducam Mega Vision System
  * Board:  Pico 2 (RP2350)
  * Camera: Arducam Mega 3MP (SPI)
  *
  * THREE MODES (compile-time switch):
  *
- *   MODE_STREAM_JPEG    — JPEG to PC visualizer (demo/dev)
- *   MODE_ONDEVICE_RGB   — RGB565 detection on Pico, text results only
- *   MODE_RGB_DEBUG      — RGB565 detection on Pico + streams frame to PC
+ *   MODE_STREAM_JPEG    - JPEG to PC visualizer (demo/dev)
+ *   MODE_ONDEVICE_RGB   - RGB565 detection on Pico, text results only
+ *   MODE_RGB_DEBUG      - RGB565 detection on Pico + streams frame to PC
  *                         so you can SEE what the camera sees while the
  *                         Pico does all the processing
  */
@@ -214,19 +214,19 @@ int main()
 #ifdef MODE_RGB_DEBUG
 
 // Protocol:
-//   [0xFF 0xCC]                         — frame+detection packet start
-//   [width 1 byte] [height 1 byte]      — frame dimensions
-//   [target_found 1 byte]               — 0 or 1
-//   [target_x int16 LE]                 — x * 100 as signed int
-//   [target_y int16 LE]                 — y * 100 as signed int
-//   [target_size uint16 LE]             — red pixel count
-//   [capture_us uint16 LE]              — capture time in microseconds
-//   [spi_read_us uint16 LE]             — SPI FIFO read time in us
-//   [detect_us uint16 LE]               — detection processing time in us
-//   [total_us uint16 LE]                — total loop time in us
-//   [cpu_free_pct uint8]                — estimated CPU free percentage
-//   [RGB565 frame data]                 — width*height*2 bytes
-//   [0xFF 0xDD]                         — packet end
+//   [0xFF 0xCC]                         - frame+detection packet start
+//   [width 1 byte] [height 1 byte]      - frame dimensions
+//   [target_found 1 byte]               - 0 or 1
+//   [target_x int16 LE]                 - x * 100 as signed int
+//   [target_y int16 LE]                 - y * 100 as signed int
+//   [target_size uint16 LE]             - red pixel count
+//   [capture_us uint16 LE]              - capture time in microseconds
+//   [spi_read_us uint16 LE]             - SPI FIFO read time in us
+//   [detect_us uint16 LE]               - detection processing time in us
+//   [total_us uint16 LE]                - total loop time in us
+//   [cpu_free_pct uint8]                - estimated CPU free percentage
+//   [RGB565 frame data]                 - width*height*2 bytes
+//   [0xFF 0xDD]                         - packet end
 
 int main()
 {

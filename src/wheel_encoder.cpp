@@ -25,7 +25,7 @@ void WheelEncoder::init() {
     gpio_set_dir(ENC_RIGHT_PIN, GPIO_IN);
     gpio_pull_up(ENC_RIGHT_PIN);
 
-    // One shared callback dispatched by GPIO number — same pattern as MicroPython
+    // One shared callback dispatched by GPIO number - same pattern as MicroPython
     // enc_left_pin.irq(trigger=Pin.IRQ_FALLING, handler=_on_left_tick)
     gpio_set_irq_enabled_with_callback(ENC_LEFT_PIN,
                                        GPIO_IRQ_EDGE_FALL,

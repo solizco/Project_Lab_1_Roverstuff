@@ -18,13 +18,13 @@
 #define TOF_I2C           i2c0
 #define TOF_PIN_SDA       4    // pin 6
 #define TOF_PIN_SCL       5    // pin 7
-#define TOF_PIN_XSHUT_FL  6    // pin 9   (purple) — front-left  VL53L0X
-#define TOF_PIN_XSHUT_FM  7    // pin 10  (gray)   — front-mid   VL53L1X
-#define TOF_PIN_XSHUT_FR  8    // pin 11  (blue)   — front-right VL53L0X
+#define TOF_PIN_XSHUT_FL  6    // pin 9   (purple) - front-left  VL53L0X
+#define TOF_PIN_XSHUT_FM  7    // pin 10  (gray)   - front-mid   VL53L1X
+#define TOF_PIN_XSHUT_FR  8    // pin 11  (blue)   - front-right VL53L0X
 
 // ── Mode switches (active-low, internal pull-ups) ────────────────────────────
-#define corner_orientation_switch 9    // pin 12 — open = LEFT corner, closed = RIGHT
-#define mode_switch               14   // pin 19 — open = KICKER, closed = GOALIE
+#define corner_orientation_switch 9    // pin 12 - open = LEFT corner, closed = RIGHT
+#define mode_switch               14   // pin 19 - open = KICKER, closed = GOALIE
 
 // ── Color sensor (TCS3200) ───────────────────────────────────────────────────
 // S0 and S1 are hard-wired on the board (S0 = 3V3, S1 = GND → 20% frequency
@@ -47,8 +47,8 @@
 
 // ── Flywheel (H-bridge) ──────────────────────────────────────────────────────
 // IN3 is a plain GPIO held LOW (forward). Only IN4 needs PWM for speed.
-#define FLYWHEEL_PIN_IN3  20   // pin 26 (brown)  — plain GPIO, held LOW
-#define FLYWHEEL_PIN_IN4  21   // pin 27 (purple) — PWM speed, slice 2B
+#define FLYWHEEL_PIN_IN3  20   // pin 26 (brown)  - plain GPIO, held LOW
+#define FLYWHEEL_PIN_IN4  21   // pin 27 (purple) - PWM speed, slice 2B
 
 // ── Drive motors (H-bridge) ──────────────────────────────────────────────────
 // Forward: IN_a = PWM, IN_b = LOW | Reverse: IN_a = LOW, IN_b = PWM | Stop: both LOW

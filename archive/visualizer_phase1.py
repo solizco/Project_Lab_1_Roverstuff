@@ -101,7 +101,7 @@ def detect_red_ball(bgr_frame):
 
 
 def run_jpeg_mode(ser, scale):
-    print("[MODE] JPEG streaming — PC-side detection")
+    print("[MODE] JPEG streaming - PC-side detection")
     cv2.namedWindow('Rover Vision', cv2.WINDOW_NORMAL)
 
     frame_count = 0
@@ -251,7 +251,7 @@ def read_rgb_debug_frame(ser):
 
 
 def run_rgb_debug_mode(ser, scale):
-    print("[MODE] RGB565 debug — Pico-side detection + PC display + performance")
+    print("[MODE] RGB565 debug - Pico-side detection + PC display + performance")
     cv2.namedWindow('Rover Vision (Pico Detection)', cv2.WINDOW_NORMAL)
 
     frame_count = 0

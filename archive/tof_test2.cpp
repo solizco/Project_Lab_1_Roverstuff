@@ -1,9 +1,9 @@
 /*
  * tof_test.cpp
- * Standalone TOF test — Pico 2 (RP2350)
+ * Standalone TOF test - Pico 2 (RP2350)
  *
  * Tests all three sensors in isolation with no other subsystems wired.
- * Stripped directly from main.cpp — same init sequence, same read loop,
+ * Stripped directly from main.cpp - same init sequence, same read loop,
  * same median filter and zone classification. Only difference is there
  * is no camera, motors, arms, or state machine.
  *
@@ -130,7 +130,7 @@ static bool init_all_tof() {
     } else {
         sensorFL.setAddress(SENSOR_ADDRS[0]);
         sleep_ms(20);
-        // startContinuous moved to end — do NOT call here
+        // startContinuous moved to end - do NOT call here
         tof[0].initialized = true;
         mf_init(&tof[0].filter);
         printf("[TOF] FL: OK at 0x%02X\n", SENSOR_ADDRS[0]); stdio_flush();
@@ -191,7 +191,7 @@ static bool init_all_tof() {
         sleep_ms(20);
         sensorFM.setDistanceMode(VL53L1X::Short);
         sensorFM.setMeasurementTimingBudget(50000);
-        // startContinuous moved to end — do NOT call here
+        // startContinuous moved to end - do NOT call here
         tof[2].initialized = true;
         mf_init(&tof[2].filter);
         printf("[TOF] FM: OK at 0x%02X\n", SENSOR_ADDRS[2]); stdio_flush();
@@ -237,7 +237,7 @@ static void read_tof() {
         tof[1].zone = ZONE_ERROR;
     }
 
-    // FM — non-blocking poll
+    // FM - non-blocking poll
     if (tof[2].initialized) {
         if (sensorFM.dataReady()) {
             uint16_t d = sensorFM.read(false);
@@ -254,7 +254,7 @@ static void read_tof() {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 int main() {
-    // Drive XSHUT pins LOW immediately — before USB wait —
+    // Drive XSHUT pins LOW immediately - before USB wait -
     // so sensors don't all boot at 0x29 and collide
     gpio_init(TOF_PIN_XSHUT_FL); gpio_set_dir(TOF_PIN_XSHUT_FL, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FL, 0);
     gpio_init(TOF_PIN_XSHUT_FR); gpio_set_dir(TOF_PIN_XSHUT_FR, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FR, 0);
@@ -280,7 +280,7 @@ int main() {
     printf("============================\n\n");
     stdio_flush();
 
-    // I2C init — pins first, then begin
+    // I2C init - pins first, then begin
     gpio_set_function(TOF_PIN_SDA, GPIO_FUNC_I2C);
     gpio_set_function(TOF_PIN_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(TOF_PIN_SDA);
@@ -307,7 +307,7 @@ int main() {
     printf("\n[TOF] Initializing...\n"); stdio_flush();
     bool all_ok = init_all_tof();
     if (!all_ok) {
-        printf("[WARN] Not all sensors initialized — continuing anyway\n");
+        printf("[WARN] Not all sensors initialized - continuing anyway\n");
         stdio_flush();
     }
 

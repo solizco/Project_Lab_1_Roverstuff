@@ -1,7 +1,7 @@
 /*
- * Rover Phase 4 — Competition firmware
+ * Rover Phase 4 - Competition firmware
  * Board:  Raspberry Pi Pico 2 (RP2350)
- * Camera: Arducam Mega 3MP (SPI) — 128x128 RGB565 red/green/blue ball detection
+ * Camera: Arducam Mega 3MP (SPI) - 128x128 RGB565 red/green/blue ball detection
  * ToF:    2x VL53L0X (FL, FR) + 1x VL53L1X (FM) on shared I2C0
  * Ball:   MG995 arms + TCS3200 color sensor + feeder servo + flywheel
  * Drive:  Custom H-bridge, left/right channels, single-channel wheel encoders
@@ -53,7 +53,7 @@
 #include "field_boundary.h"
 
 // ============================================================
-//  CAMERA VISION — grid density + two-pass cluster
+//  CAMERA VISION - grid density + two-pass cluster
 //
 //  Detects red, green, and blue balls.
 //  When multiple balls are in frame, picks the closest one
@@ -71,7 +71,7 @@ static Arducam_Mega myCAM(CAM_PIN_CS);
 // ── Detection filters ─────────────────────────────────────────────────────────
 #define MIN_COLOR_PIX      2      // distant ball at 6ft may only be 2-4 pixels
 #define MAX_COLOR_PIX    15000      // close-up ball can fill most of 128x128
-#define MAX_ASPECT       2.5f     // bbox w/h — balls are round
+#define MAX_ASPECT       2.5f     // bbox w/h - balls are round
 #define MIN_FILL         0.35f    // colored pix / bbox area
 #define CLUSTER_RADIUS   20.0f    // radius=20 isolates one ball at a time
 #define MIN_BBOX_DIM      2       // allow 2x2px bbox for distant balls
@@ -147,18 +147,18 @@ static VisionResult process_frame_blob(const uint8_t* frame_data) {
         }
     }
 
-    // Too few pixels — nothing detected
+    // Too few pixels - nothing detected
     if (best_count < 2) return result;
-    // Too dense — large colored object (shirt, wall, equipment), not a ball
+    // Too dense - large colored object (shirt, wall, equipment), not a ball
     if (best_count > 200) return result;
-    // Top 40% of frame is background — balls sit on the floor
+    // Top 40% of frame is background - balls sit on the floor
     if (best_gy < (GROWS * 40 / 100)) return result;
 
     float cx = (best_gx + 0.5f) * CELL;
     float cy = (best_gy + 0.5f) * CELL;
 
     // ── Pass 2: cluster within CLUSTER_RADIUS ────────────────────────────────
-    // Radius=20 keeps each ball isolated — two balls 50px apart won't merge.
+    // Radius=20 keeps each ball isolated - two balls 50px apart won't merge.
     const float R2 = CLUSTER_RADIUS * CLUSTER_RADIUS;
     int     x_min = FRAME_W, y_min = FRAME_H;
     int     x_max = -1,      y_max = -1;
@@ -193,7 +193,7 @@ static VisionResult process_frame_blob(const uint8_t* frame_data) {
     float asp  = (w > h) ? (float)w / (float)h : (float)h / (float)w;
     float fill = (float)pix2 / (float)(w * h);
 
-    // Tightened from 2.5 — balls are round, non-ball objects tend to be elongated
+    // Tightened from 2.5 - balls are round, non-ball objects tend to be elongated
     if (asp  > MAX_ASPECT)   return result;
     if (fill < MIN_FILL)     return result;
 
@@ -240,7 +240,7 @@ static void read_camera_frame(ArducamCamera* cam,
 }
 
 // ============================================================
-//  TOF COLLISION AVOIDANCE — mixed L0X (FL/FR) + L1X (FM)
+//  TOF COLLISION AVOIDANCE - mixed L0X (FL/FR) + L1X (FM)
 //
 //  Pololu VL53L0X / VL53L1X communicate through a TwoWire shim.
 //  One TwoWire instance wraps the shared I2C0 bus.
@@ -256,10 +256,10 @@ static void read_camera_frame(ArducamCamera* cam,
 #define NUM_SENSORS       3
 #define VL53_DEFAULT_ADDR 0x29
 
-// Final reassigned addresses — must be unique and != 0x29
+// Final reassigned addresses - must be unique and != 0x29
 static const uint8_t SENSOR_ADDRS[NUM_SENSORS] = {0x30, 0x31, 0x32};
 
-// XSHUT GPIO pins — held LOW to keep sensor in hardware reset
+// XSHUT GPIO pins - held LOW to keep sensor in hardware reset
 static const uint8_t XSHUT_PINS[NUM_SENSORS] = {
     TOF_PIN_XSHUT_FL,   // FL  VL53L0X
     TOF_PIN_XSHUT_FR,   // FR  VL53L0X
@@ -292,7 +292,7 @@ static uint16_t mf_get(MedianFilter* f) {
     if (f->count == 0) return 0;
     uint16_t sorted[MEDIAN_WINDOW];
     memcpy(sorted, f->buffer, sizeof(uint16_t) * f->count);
-    // Insertion sort — at most MEDIAN_WINDOW elements
+    // Insertion sort - at most MEDIAN_WINDOW elements
     for (uint8_t i = 1; i < f->count; i++) {
         uint16_t v = sorted[i];
         int8_t   j = (int8_t)i - 1;
@@ -315,7 +315,7 @@ static ToFSensor tof[NUM_SENSORS];
 // One TwoWire shim for the shared I2C bus
 static TwoWire Wire0(TOF_I2C);
 
-// Sensor objects — two L0X (FL, FR) and one L1X (FM)
+// Sensor objects - two L0X (FL, FR) and one L1X (FM)
 static VL53L0X sensorFL;
 static VL53L0X sensorFR;
 static VL53L1X sensorFM;
@@ -424,30 +424,30 @@ static bool init_all_tof() {
 }
 
 static void read_tof() {
-    // ── FL (VL53L0X) — blocking poll ─────────────────────────────────────────
+    // ── FL (VL53L0X) - blocking poll ─────────────────────────────────────────
     if (tof[0].initialized) {
         uint16_t d       = sensorFL.readRangeContinuousMillimeters();
         bool     timeout = sensorFL.timeoutOccurred();
 
         if (!timeout && d >= 8000) {
-            // VL53L0X returns 8191 when no target is in range — this is normal
+            // VL53L0X returns 8191 when no target is in range - this is normal
             // for an outward-angled sensor pointing at open space. Treat as CLEAR.
             tof[0].stale_count = 0;
             tof[0].filtered_mm = 2000;
         } else if (!timeout && d > 0 && d < 8000) {
-            // Good read — reset stale counter and push into filter
+            // Good read - reset stale counter and push into filter
             tof[0].stale_count = 0;
             mf_add(&tof[0].filter, d);
             tof[0].filtered_mm = mf_get(&tof[0].filter);
         } else {
-            // Actual bad read (timeout or d==0) — increment stale counter
+            // Actual bad read (timeout or d==0) - increment stale counter
             tof[0].stale_count++;
             if (tof[0].stale_count > 5) {
                 // Sensor unresponsive for 5+ loops (~150ms at 30ms loop rate).
                 // Flush the filter so a stale STOP value doesn't freeze the rover.
-                // Default to 0 which classifies as ZONE_ERROR — not ZONE_STOP —
+                // Default to 0 which classifies as ZONE_ERROR - not ZONE_STOP -
                 // so the rover continues rather than reversing indefinitely.
-                printf("[TOF] FL: stale — flushing filter\n");
+                printf("[TOF] FL: stale - flushing filter\n");
                 stdio_flush();
                 mf_init(&tof[0].filter);
                 tof[0].filtered_mm = 0;
@@ -459,12 +459,12 @@ static void read_tof() {
         tof[0].zone = ZONE_ERROR;
     }
 
-    // ── FR (VL53L0X) — blocking poll ─────────────────────────────────────────
+    // ── FR (VL53L0X) - blocking poll ─────────────────────────────────────────
     if (tof[1].initialized) {
         uint16_t d       = sensorFR.readRangeContinuousMillimeters();
         bool     timeout = sensorFR.timeoutOccurred();
         if (!timeout && d >= 8000) {
-            // No target in range — same handling as FL: treat as CLEAR
+            // No target in range - same handling as FL: treat as CLEAR
             tof[1].stale_count = 0;
             tof[1].filtered_mm = 2000;
         } else if (!timeout && d > 0 && d < 8000) {
@@ -474,7 +474,7 @@ static void read_tof() {
         } else {
             tof[1].stale_count++;
             if (tof[1].stale_count > 5) {
-                printf("[TOF] FR: stale — flushing filter\n");
+                printf("[TOF] FR: stale - flushing filter\n");
                 stdio_flush();
                 mf_init(&tof[1].filter);
                 tof[1].filtered_mm = 0;
@@ -486,18 +486,18 @@ static void read_tof() {
         tof[1].zone = ZONE_ERROR;
     }
  
-    // ── FM (VL53L1X) — non-blocking poll ─────────────────────────────────────
+    // ── FM (VL53L1X) - non-blocking poll ─────────────────────────────────────
     // dataReady() reads the interrupt flag. read(false) fetches the measurement
     // and clears the interrupt without blocking.
     // For FM we use a longer stale threshold (10 loops) because dataReady()
-    // legitimately returns false between 55ms measurement periods — that is
+    // legitimately returns false between 55ms measurement periods - that is
     // not a fault, just normal timing. We only flush if we get actual bad
     // reads, not just "not ready yet".
      if (tof[2].initialized) {
         if (sensorFM.dataReady()) {
             uint16_t d = sensorFM.read(false);
             if (!sensorFM.timeoutOccurred() && d >= 8000) {
-                // No target in range — treat as max range, not error
+                // No target in range - treat as max range, not error
                 tof[2].stale_count = 0;
                 tof[2].filtered_mm = 2000;
             } else if (!sensorFM.timeoutOccurred() && d > 0 && d < 8000) {
@@ -507,7 +507,7 @@ static void read_tof() {
             } else {
                 tof[2].stale_count++;
                 if (tof[2].stale_count > 10) {
-                    printf("[TOF] FM: stale — flushing filter\n");
+                    printf("[TOF] FM: stale - flushing filter\n");
                     stdio_flush();
                     mf_init(&tof[2].filter);
                     tof[2].filtered_mm = 2000;  // default to clear not error
@@ -527,11 +527,11 @@ static CollisionResult get_collision() {
     c.fr_zone = tof[1].zone;
     c.fm_zone = tof[2].zone;
 
-    // FL/FR at 45 degrees — only used for side rover detection
+    // FL/FR at 45 degrees - only used for side rover detection
     c.danger_left  = (tof[0].zone == ZONE_STOP);
     c.danger_right = (tof[1].zone == ZONE_STOP);
 
-    // FM is forward-facing — use it for front obstacle detection only.
+    // FM is forward-facing - use it for front obstacle detection only.
     // Exclude capture zone so FM detecting a ball doesn't trigger reverse.
     bool fm_in_range = (c.fm_mm >= FM_CAPTURE_MIN_MM && c.fm_mm <= FM_CAPTURE_MAX_MM);
     bool sides_clear = (c.fl_mm == 0 || c.fl_mm > SIDE_CLEAR_MM) &&
@@ -588,7 +588,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
                                   const CollisionResult& collision) {
     DriveCommand cmd = {0.0f, 0.0f, MODE_STOP};
 
-    // Front blocked — reverse away, steer toward the more open side
+    // Front blocked - reverse away, steer toward the more open side
     if (collision.front_blocked) {
         cmd.mode         = MODE_REVERSE;
         cmd.linear_speed = SPEED_REVERSE;
@@ -630,7 +630,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
         // Coming out of SPIN (lost >= 10): bleed angular momentum for 1 frame
         // before committing to full track. Prevents the lurch on reacquisition.
         if (target_lost_count >= 10) {
-            printf("[VISION] reacquired from SPIN — decel frame sz=%u x=%.2f\n",
+            printf("[VISION] reacquired from SPIN - decel frame sz=%u x=%.2f\n",
                 vision.target_size, vision.target_x);
             stdio_flush();
             target_lost_count   = 0;
@@ -643,7 +643,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
         }
 
         if (target_lost_count > 0) {
-            printf("[VISION] ball found — resetting lost count from %lu sz=%u x=%.2f\n",
+            printf("[VISION] ball found - resetting lost count from %lu sz=%u x=%.2f\n",
                 (unsigned long)target_lost_count, vision.target_size, vision.target_x);
             stdio_flush();
         }
@@ -669,36 +669,36 @@ static DriveCommand compute_drive(const VisionResult&    vision,
             approach_hold_count = 4;
 
             if (collision.ball_in_capture_zone) {
-                // Ball confirmed under arms — stop dead
+                // Ball confirmed under arms - stop dead
                 cmd.linear_speed = 0.0f;
                 cmd.turn_rate    = 0.0f;
 
             } else if (tof[2].filtered_mm > FM_CAPTURE_MAX_MM + 200) {
-                // Far approach — moderate speed, camera steering
+                // Far approach - moderate speed, camera steering
                 cmd.linear_speed = 0.78f;
 
             } else if (tof[2].filtered_mm > FM_CAPTURE_MAX_MM + 100) {
-                // Getting close — ease off
+                // Getting close - ease off
                 cmd.linear_speed = 0.74f;
 
             } else if (tof[2].filtered_mm > FM_CAPTURE_MAX_MM) {
-                // Just outside zone — minimum moving speed, very gentle steering
+                // Just outside zone - minimum moving speed, very gentle steering
                 cmd.linear_speed = 0.72f;
                 cmd.turn_rate    = vision.target_x * TURN_TRACK * approach_scale * 0.3f;
 
             } else if (tof[2].filtered_mm > (FM_CAPTURE_MIN_MM + FM_CAPTURE_MAX_MM) / 2) {
-                // Upper half of capture zone — tiny nudge forward only, no steering
+                // Upper half of capture zone - tiny nudge forward only, no steering
                 cmd.linear_speed = 0.72f;
                 cmd.turn_rate    = 0.0f;
 
             } else {
-                // Mid-zone or closer — hold completely still
+                // Mid-zone or closer - hold completely still
                 cmd.linear_speed = 0.0f;
                 cmd.turn_rate    = 0.0f;
             }
 
         } else {
-            // ── TRACK mode — ball still far, target_size < 20 ────────────────
+            // ── TRACK mode - ball still far, target_size < 20 ────────────────
             cmd.mode      = MODE_TRACK;
             cmd.turn_rate = vision.target_x * TURN_TRACK;
 
@@ -706,7 +706,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
             if (tof[2].zone == ZONE_SLOW && !collision.ball_in_capture_zone)
                 cmd.linear_speed = 0.75f;
             else if (vision.target_size > 8)
-                cmd.linear_speed = 0.82f;   // ball visible and moderate size — ease off
+                cmd.linear_speed = 0.82f;   // ball visible and moderate size - ease off
             else
                 cmd.linear_speed = SPEED_FULL;
         }
@@ -714,7 +714,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
         return cmd;
     }
 
-     // ── Ball lost — search ────────────────────────────────────────────────────
+     // ── Ball lost - search ────────────────────────────────────────────────────
     target_lost_count++;
     cmd.mode = MODE_SEARCH;
     printf("[SEARCH] lost=%lu phase=%s last_x=%.2f last_sz=%u fwd_until=%s\n",
@@ -725,7 +725,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
         time_us_32() < search_forward_until ? "ACTIVE" : "idle");
     stdio_flush();
 
-    // Forward burst — repositions rover after spin cycle
+    // Forward burst - repositions rover after spin cycle
     if (time_us_32() < search_forward_until) {
         cmd.linear_speed = 0.75f;
         cmd.turn_rate    = 0.0f;
@@ -733,14 +733,14 @@ static DriveCommand compute_drive(const VisionResult&    vision,
     }
 
     if (target_lost_count < 10) {
-        // ── COAST phase — ball was just visible, drive toward last known direction
-        // Scale speed down if ball was large (close) when lost — don't overshoot
+        // ── COAST phase - ball was just visible, drive toward last known direction
+        // Scale speed down if ball was large (close) when lost - don't overshoot
         float coast_speed = (last_target_size >= 100) ? 0.72f : 0.82f;
         cmd.linear_speed = coast_speed;
         // Stronger last-direction bias than before (0.25 vs 0.15)
         cmd.turn_rate    = last_target_x * 0.25f;
     } else {
-        // ── SPIN phase — ball not found after coasting, rotate to scan
+        // ── SPIN phase - ball not found after coasting, rotate to scan
         cmd.linear_speed = 0.0f;
         cmd.turn_rate    = TURN_SEARCH;
 
@@ -759,7 +759,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
 // ============================================================
 //  ODOMETRY-BASED NAVIGATION
 //
-//  All motor control goes through motors_set() — the same path
+//  All motor control goes through motors_set() - the same path
 //  used during RUN. This guarantees the same PWM configuration,
 //  MIN_DUTY clamping, and H-bridge behavior that is already
 //  proven to move the rover.
@@ -770,7 +770,7 @@ static DriveCommand compute_drive(const VisionResult&    vision,
 // ============================================================
  
 // ── Nav motor primitives ──────────────────────────────────────────────────────
-// These are thin wrappers around motors_set() — no separate PWM config needed.
+// These are thin wrappers around motors_set() - no separate PWM config needed.
  
 static WheelEncoder enc;
 static FieldBoundary boundary;
@@ -798,7 +798,7 @@ static void nav_rotate_to(float target_theta) {
         float err = WheelEncoder::normalize_angle(target_theta - enc.theta());
         if (fabsf(err) < NAV_ANGLE_TOL) break;
         if ((time_us_32() - start_us) > NAV_ROTATE_TIMEOUT_US) {
-            printf("[NAV] Rotate timeout — err=%.1fdeg\n", err * 180.0f / (float)M_PI);
+            printf("[NAV] Rotate timeout - err=%.1fdeg\n", err * 180.0f / (float)M_PI);
             stdio_flush();
             break;
         }
@@ -848,7 +848,7 @@ static void nav_return_to_origin() {
 
         if (dist <= NAV_DIST_TOL) break;
         if ((time_us_32() - return_start_us) > NAV_RETURN_TIMEOUT_US) {
-            printf("[NAV] Return timeout — %.0fmm from origin\n", dist);
+            printf("[NAV] Return timeout - %.0fmm from origin\n", dist);
             stdio_flush();
             break;
         }
@@ -856,7 +856,7 @@ static void nav_return_to_origin() {
         if (fabsf(last_dist - dist) < 2.0f) stuck_count++;
         else { stuck_count = 0; last_dist = dist; }
         if (stuck_count > 50) {
-            printf("[NAV] Stuck — stopping\n"); stdio_flush();
+            printf("[NAV] Stuck - stopping\n"); stdio_flush();
             break;
         }
 
@@ -934,7 +934,7 @@ static const char* state_name(RoverState s) {
 static const uint32_t RECOVER_DRIVE_MS = 500;
 static const float    RECOVER_SPEED    = -0.40f;
 
-// Motor test constants — run once during INIT to verify all wheels spin
+// Motor test constants - run once during INIT to verify all wheels spin
 static const float    MOTOR_TEST_DUTY  =  0.8f;
 static const uint32_t MOTOR_TEST_MS    = 8000;
 
@@ -987,8 +987,8 @@ static void blink_n(int n, uint32_t ms) {
 
 int main() {
 
-    // ── Arm servos: PWM at home position FIRST — before anything else ─────────
-    // Do NOT gpio_init/gpio_put LOW first — a constant LOW = no signal = servo drifts.
+    // ── Arm servos: PWM at home position FIRST - before anything else ─────────
+    // Do NOT gpio_init/gpio_put LOW first - a constant LOW = no signal = servo drifts.
     // Setting PWM output immediately gives the servo a valid position command
     // from the first millisecond of power-on, preventing boot jerk.
     gpio_set_function(ARM_PIN_A, GPIO_FUNC_PWM);
@@ -1004,7 +1004,7 @@ int main() {
         pwm_set_enabled(arm_slice, true);
     }
 
-    // Pull all motor pins LOW immediately — prevents float-driven spin at boot.
+    // Pull all motor pins LOW immediately - prevents float-driven spin at boot.
     // This must happen before stdio_init_all / USB wait.
     gpio_init(MOTOR_L_PIN_IN3); gpio_set_dir(MOTOR_L_PIN_IN3, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN3, 0);
     gpio_init(MOTOR_L_PIN_IN4); gpio_set_dir(MOTOR_L_PIN_IN4, GPIO_OUT); gpio_put(MOTOR_L_PIN_IN4, 0);
@@ -1012,7 +1012,7 @@ int main() {
     gpio_init(MOTOR_R_PIN_IN2); gpio_set_dir(MOTOR_R_PIN_IN2, GPIO_OUT); gpio_put(MOTOR_R_PIN_IN2, 0);
 
     // Pull all ToF XSHUT pins LOW immediately. Both VL53L0X and VL53L1X have
-    // an internal pull-up on XSHUT — if left floating they boot together at
+    // an internal pull-up on XSHUT - if left floating they boot together at
     // 0x29 and collide on the bus before we can assign unique addresses.
     gpio_init(TOF_PIN_XSHUT_FL); gpio_set_dir(TOF_PIN_XSHUT_FL, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FL, 0);
     gpio_init(TOF_PIN_XSHUT_FR); gpio_set_dir(TOF_PIN_XSHUT_FR, GPIO_OUT); gpio_put(TOF_PIN_XSHUT_FR, 0);
@@ -1041,7 +1041,7 @@ int main() {
     stdio_flush();
 
     // ── I2C init for ToF sensors ──────────────────────────────────────────────
-    // GPIO function must be set BEFORE Wire0.begin() — not after
+    // GPIO function must be set BEFORE Wire0.begin() - not after
     gpio_set_function(TOF_PIN_SDA, GPIO_FUNC_I2C);
     gpio_set_function(TOF_PIN_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(TOF_PIN_SDA);
@@ -1091,7 +1091,7 @@ int main() {
     printf("[TOF] Initializing sensors...\n");
     stdio_flush();
     if (!init_all_tof()) {
-        printf("[WARN] Not all ToF sensors initialized — continuing\n");
+        printf("[WARN] Not all ToF sensors initialized - continuing\n");
         stdio_flush();
     }
 
@@ -1103,7 +1103,7 @@ int main() {
     
     printf("[P4] Initializing motors...\n");        stdio_flush(); motors_init();
 
-    // ── Encoder init — must come after motors_init() ──────────────────────────
+    // ── Encoder init - must come after motors_init() ──────────────────────────
     printf("[ENC] Initializing wheel encoders...\n");
     printf("[ENC] Left=GP%d  Right=GP%d\n", ENC_PIN_LEFT, ENC_PIN_RIGHT);
     stdio_flush();
@@ -1114,7 +1114,7 @@ int main() {
     blink_n(5, 100);
     
     // ══════════════════════════════════════════════════════════
-    //  BALL HANDLER TEST LOOP — comment out before competition
+    //  BALL HANDLER TEST LOOP - comment out before competition
     //  Runs infinite capture→sort→fire cycles.
     //  Unplug to stop, tune constants between runs.
     // ══════════════════════════════════════════════════════════  
@@ -1150,7 +1150,7 @@ int main() {
 
         // ── Step 5: fire only if ball was confirmed ───────────
         if (color == COLOR_NONE || color == COLOR_UNKNOWN || color == COLOR_ERROR) {
-            printf("[TEST] No confirmed ball — closing chamber, skipping fire\n");
+            printf("[TEST] No confirmed ball - closing chamber, skipping fire\n");
             stdio_flush();
             feeder_close_chamber();
         } else {
@@ -1159,7 +1159,7 @@ int main() {
         }
 
         // ── Step 6: pause before next cycle ───────────────────
-        printf("[TEST] Cycle done — ready for next ball\n");
+        printf("[TEST] Cycle done - ready for next ball\n");
         printf("[TEST] ─────────────────────────────────────\n\n");
         stdio_flush();
         sleep_ms(1000);
@@ -1167,7 +1167,7 @@ int main() {
 
         */
 
-    printf("\n[READY] System ready — entering state machine\n\n");
+    printf("\n[READY] System ready - entering state machine\n\n");
     stdio_flush();
 
     // ── State machine variables ───────────────────────────────────────────────
@@ -1182,7 +1182,7 @@ int main() {
         loop_count++;
         uint32_t loop_start = time_us_32();
 
-        // ── Button — works from any state ─────────────────────────────────────
+        // ── Button - works from any state ─────────────────────────────────────
         if (button_pressed_edge()) {
             if (state == STATE_IDLE) {
                 printf("[BTN] start -> INIT\n"); stdio_flush();
@@ -1215,7 +1215,7 @@ int main() {
 
         // ── Odometry update every loop during RUN ─────────────────────────────
         // Keeps pose fresh so RETURN has an accurate starting position.
-        // Not needed in other states — nav functions call update_odometry()
+        // Not needed in other states - nav functions call update_odometry()
         // themselves inside their control loops.
         if (state == STATE_RUN) {
             enc.update_odometry();
@@ -1235,7 +1235,7 @@ int main() {
 
             // ── INIT ──────────────────────────────────────────────────────────
             // 1. Arms sweep up to home
-            // 2. Reset encoder — current position becomes (0, 0, 0 deg)
+            // 2. Reset encoder - current position becomes (0, 0, 0 deg)
             // (Motor direction tests below are kept commented out for bring-up.)
             case STATE_INIT: {
                 gpio_put(LED_PIN, 1);
@@ -1246,7 +1246,7 @@ int main() {
                 sleep_ms(300); 
 
 
-            // ── Motor direction tests — comment out before competition ────────────────
+            // ── Motor direction tests - comment out before competition ────────────────
            /*  printf("[TEST] ALL FORWARD 5s\n"); stdio_flush();
             enc.set_left_dir(1); enc.set_right_dir(1);
             motors_set(0.9f, 0.9f);
@@ -1306,11 +1306,11 @@ int main() {
             printf("[TEST] Motor tests done\n"); stdio_flush();         */
             // ── End motor tests ───────────────────────────────────────────────────────
         
-            // ── Dump state immediately at entry — before anything runs ────────────────
+            // ── Dump state immediately at entry - before anything runs ────────────────
            // motors_dump_state("INIT entry");
         
             // ── Forward motor test ────────────────────────────────────────────────────
-            /*printf("[INIT] Motor test — all wheels fwd 80%% for 5000ms\n"); stdio_flush();
+            /*printf("[INIT] Motor test - all wheels fwd 80%% for 5000ms\n"); stdio_flush();
             enc.set_left_dir(1); enc.set_right_dir(1);
             motors_set(0.8f, 0.8f);
             motors_dump_state("after motors_set(0.8, 0.8)");
@@ -1322,7 +1322,7 @@ int main() {
             ("after forward test");  */
         
             // ── Reverse motor test ────────────────────────────────────────────────────
-           /* printf("[INIT] Motor test — all wheels REVERSE 80%% for 3s\n"); stdio_flush();
+           /* printf("[INIT] Motor test - all wheels REVERSE 80%% for 3s\n"); stdio_flush();
             enc.set_left_dir(-1); enc.set_right_dir(-1);
             motors_set(-0.8f, -0.8f);
             motors_dump_state("after motors_set(-0.8, -0.8)");
@@ -1373,7 +1373,7 @@ int main() {
             // Vision (target_size >= 30) is used while far, but dropped at close
             // range because the ball clips the bottom of the 128x128 frame and
             // target_size becomes unreliable. ToF alone is sufficient once we are
-            // solidly in-zone — the ball is right there.
+            // solidly in-zone - the ball is right there.
             bool fm_solidly_in_zone = (tof[2].filtered_mm >= FM_CAPTURE_MIN_MM &&
                                         tof[2].filtered_mm <= FM_CAPTURE_MAX_MM);
             bool vision_tracking    = (cmd.mode == MODE_TRACK ||
@@ -1409,7 +1409,7 @@ int main() {
                 }
             } else {
                 if (capture_confirm_count > 0) {
-                    printf("[CAP] reset — fm=%u in_zone=%s vision_tracking=%s capture_cond=%s\n",
+                    printf("[CAP] reset - fm=%u in_zone=%s vision_tracking=%s capture_cond=%s\n",
                         tof[2].filtered_mm,
                         fm_solidly_in_zone   ? "YES" : "NO",
                         vision_tracking      ? "YES" : "NO",
@@ -1459,7 +1459,7 @@ int main() {
                 // Open chamber so ball falls in from funnel
                 feeder_open_chamber();
 
-                // Flush FM filter — arms sweeping during capture leave close readings
+                // Flush FM filter - arms sweeping during capture leave close readings
                 // that would immediately re-trigger capture when returning to RUN
                 mf_init(&tof[2].filter);
                 tof[2].filtered_mm = 2000;
@@ -1489,8 +1489,8 @@ int main() {
                 stdio_flush();
 
                 if (identified == COLOR_NONE || identified == COLOR_UNKNOWN || identified == COLOR_ERROR) {
-                    // No ball confirmed — close chamber and go back to searching
-                    printf("[STATE] SORT no ball — closing chamber -> RUN\n");
+                    // No ball confirmed - close chamber and go back to searching
+                    printf("[STATE] SORT no ball - closing chamber -> RUN\n");
                     stdio_flush();
                     feeder_close_chamber();
                     state = STATE_RUN;
@@ -1521,17 +1521,17 @@ int main() {
                     motors_stop();
 
                     BallColor c = ball_handler_get_last_color();
-                    printf("[STATE] FIRE — color: %s\n", color_name(c));
+                    printf("[STATE] FIRE - color: %s\n", color_name(c));
                     stdio_flush();
 
                     if (c == COLOR_RED) {
-                        // Already facing opponent at theta=0 — shoot across field
-                        printf("[STATE] FIRE RED — shooting toward opponent goal\n");
+                        // Already facing opponent at theta=0 - shoot across field
+                        printf("[STATE] FIRE RED - shooting toward opponent goal\n");
                         stdio_flush();
                         ball_handler_fire();
                     } else {
-                        // GREEN/BLUE — eject backward, ball rolls 381mm into own goal
-                        printf("[STATE] FIRE %s — ejecting toward own goal\n", color_name(c));
+                        // GREEN/BLUE - eject backward, ball rolls 381mm into own goal
+                        printf("[STATE] FIRE %s - ejecting toward own goal\n", color_name(c));
                         stdio_flush();
                         ball_handler_fire();   // ball_handler_fire() handles eject for non-RED
                     }
@@ -1571,7 +1571,7 @@ int main() {
         }
 
         // ── Periodic debug print (every 5 loops) ──────────────────────────────
-        // Skipped during RETURN — nav_return_to_origin() prints its own output.
+        // Skipped during RETURN - nav_return_to_origin() prints its own output.
         // Also skipped during IDLE and ESTOP (motors stopped, nothing changing).
         if (loop_count % 5 == 0 &&
             state != STATE_IDLE   &&

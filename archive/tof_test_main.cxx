@@ -1,5 +1,5 @@
 /*
- * Rover Phase 2 — VL53L1X ToF Sensor Bring-Up
+ * Rover Phase 2 - VL53L1X ToF Sensor Bring-Up
  * Board:  Pico 2 (RP2350)
  * Sensors: 3× VL53L1X (I2C) via TOF400C boards
  *
@@ -155,7 +155,7 @@ static void i2c_scan() {
 
 // ── Initialize all sensors with unique addresses ──────────────────────────────
 static bool init_all_sensors() {
-    // Hold all XSHUT pins LOW — all sensors in reset
+    // Hold all XSHUT pins LOW - all sensors in reset
     for (int i = 0; i < NUM_SENSORS; i++) {
         gpio_init(XSHUT_PINS[i]);
         gpio_set_dir(XSHUT_PINS[i], GPIO_OUT);
@@ -322,7 +322,7 @@ int main()
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
 
-    // Wait for USB CDC — mandatory on Pico 2, data is lost without this
+    // Wait for USB CDC - mandatory on Pico 2, data is lost without this
     while (!stdio_usb_connected()) {
         gpio_put(LED_PIN, 1); sleep_ms(100);
         gpio_put(LED_PIN, 0); sleep_ms(100);
@@ -330,7 +330,7 @@ int main()
     sleep_ms(500);
 
     printf("\n========================================\n");
-    printf("  Rover Phase 2 — ToF Sensor Test\n");
+    printf("  Rover Phase 2 - ToF Sensor Test\n");
     printf("  Board: Pico 2 (RP2350)\n");
     printf("  Sensors: 3x VL53L1X\n");
     printf("========================================\n\n");

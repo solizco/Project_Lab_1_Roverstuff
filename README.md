@@ -178,7 +178,7 @@ Rules are checked in priority order:
 4. **Track:** the ball is small or far away. The rover drives at higher speed while steering toward it.
 5. **Search:** the ball is lost. The rover coasts toward the last known direction, then spins in place to scan. After several spin cycles it drives forward briefly to reposition.
 
-**Capture condition:** the forward ToF reads 108–148 mm, both angled sensors read over 190 mm (so the object isn't another rover or a wall), and the camera is tracking a ball. This must hold for 5 loops in a row.
+**Capture condition:** the forward ToF reads 108-148 mm, both angled sensors read over 190 mm (so the object isn't another rover or a wall), and the camera is tracking a ball. This must hold for 5 loops in a row.
 
 ### Vision pipeline
 

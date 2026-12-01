@@ -10,7 +10,7 @@
 // 1500us = stop (neutral for 360 servo)
 static const uint16_t FEEDER_FORWARD_US = 2441;  // toward flywheels
 static const uint16_t FEEDER_BACK_US    = 915;   // away from flywheels
-static const uint16_t FEEDER_STOP_US    = 1500;  // neutral — stops 360 servo
+static const uint16_t FEEDER_STOP_US    = 1500;  // neutral - stops 360 servo
 static uint32_t s_open_duration_ms = 0;  // tracks how far back the rack travelled
 
 static uint feeder_slice;
@@ -27,14 +27,14 @@ void feeder_init() {
     pwm_set_clkdiv(feeder_slice, 150.0f);
     pwm_set_wrap(feeder_slice, 20000);
     pwm_set_chan_level(feeder_slice, feeder_chan, FEEDER_STOP_US);  // set level first
-    pwm_set_enabled(feeder_slice, true);                            // then enable — servo sees 1500us immediately
+    pwm_set_enabled(feeder_slice, true);                            // then enable - servo sees 1500us immediately
     printf("[FEEDER] Init at position 0 (chamber closed)\n");
     stdio_flush();
 }
 
 // ── Open chamber: go back 46.7mm and stop ────────────────────────────────────
 // Called after capture. Ball drops into chamber from funnel.
-// Servo stays at 46.7mm position — do NOT return to 0 yet.
+// Servo stays at 46.7mm position - do NOT return to 0 yet.
 // Next call will be either feeder_close_chamber() or feeder_eject_ball().
 void feeder_open_chamber() {
     printf("[FEEDER] Opening chamber (back 46.7mm)...\n"); stdio_flush();
@@ -42,7 +42,7 @@ void feeder_open_chamber() {
     sleep_ms(FEEDER_OPEN_MS);
     feeder_set_us(FEEDER_STOP_US);
     s_open_duration_ms = FEEDER_OPEN_MS;  // record how far we went
-    printf("[FEEDER] Chamber open — ball in chamber\n"); stdio_flush();
+    printf("[FEEDER] Chamber open - ball in chamber\n"); stdio_flush();
 }
 
 void feeder_close_chamber() {
@@ -51,7 +51,7 @@ void feeder_close_chamber() {
     sleep_ms(s_open_duration_ms + FEEDER_CLOSE_OFFSET_MS);  // exact inverse of however far it opened
     feeder_set_us(FEEDER_STOP_US);
     s_open_duration_ms = 0;
-    printf("[FEEDER] Chamber closed — at position 0\n"); stdio_flush();
+    printf("[FEEDER] Chamber closed - at position 0\n"); stdio_flush();
 }
 
 void feeder_eject_ball() {

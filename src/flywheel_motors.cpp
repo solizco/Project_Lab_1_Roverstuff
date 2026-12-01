@@ -33,7 +33,7 @@ void flywheel_init() {
 
 void flywheels_spinup(uint32_t ms) {
     // IN3 = LOW, IN4 = full PWM, wait, then cruise duty
-    printf("[FW] spinup %lums — IN3=LOW IN4=full\n", (unsigned long)ms);
+    printf("[FW] spinup %lums - IN3=LOW IN4=full\n", (unsigned long)ms);
     stdio_flush();
     gpio_put(FLYWHEEL_PIN_IN3, 0);
     pwm_set_gpio_level(FLYWHEEL_PIN_IN4, PWM_WRAP);

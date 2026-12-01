@@ -1,24 +1,24 @@
 /*
- * Rover Phase 3 — Sensor Fusion: Camera + ToF
+ * Rover Phase 3 - Sensor Fusion: Camera + ToF
  * Board:  Pico 2 (RP2350)
- * Camera: Arducam Mega 3MP (SPI) — 128×128 RGB565 red detection
- * ToF:    3× VL53L1X (I2C) — front left, front right, rear
+ * Camera: Arducam Mega 3MP (SPI) - 128×128 RGB565 red detection
+ * ToF:    3× VL53L1X (I2C) - front left, front right, rear
  *
  * This merges Phase 1 (vision) and Phase 2 (ToF) into a single
  * non-blocking control loop with a state machine.
  *
  * Control priority:
- *   1. ToF SAFETY always wins — obstacles override camera
+ *   1. ToF SAFETY always wins - obstacles override camera
  *   2. Camera VISION steers toward target when path is clear
  *   3. SEARCH behavior when target is lost
  *   4. RECOVERY when stuck or target lost too long
  *
  * Drive modes:
- *   SEARCH  — no target, slow rotate to find one
- *   TRACK   — target found, steer toward it
- *   AVOID   — obstacle detected, steer away
- *   REVERSE — front blocked, back up
- *   STOP    — rear blocked during reverse, full stop
+ *   SEARCH  - no target, slow rotate to find one
+ *   TRACK   - target found, steer toward it
+ *   AVOID   - obstacle detected, steer away
+ *   REVERSE - front blocked, back up
+ *   STOP    - rear blocked during reverse, full stop
  *
  * Output each loop:
  *   DriveCommand { linear_speed, turn_rate, mode }
@@ -319,11 +319,11 @@ static CollisionResult get_collision() {
 // ═════════════════════════════════════════════════════════════════════════════
 
 typedef enum {
-    MODE_SEARCH,    // No target — slow rotate
-    MODE_TRACK,     // Target found — steer toward it
-    MODE_AVOID,     // Obstacle on one side — steer away
-    MODE_REVERSE,   // Front blocked — back up
-    MODE_STOP       // Rear blocked during reverse — full stop
+    MODE_SEARCH,    // No target - slow rotate
+    MODE_TRACK,     // Target found - steer toward it
+    MODE_AVOID,     // Obstacle on one side - steer away
+    MODE_REVERSE,   // Front blocked - back up
+    MODE_STOP       // Rear blocked during reverse - full stop
 } DriveMode;
 
 static const char* mode_names[] = {"SEARCH", "TRACK ", "AVOID ", "REVRSE", "STOP  "};
@@ -353,7 +353,7 @@ static DriveCommand compute_drive(const VisionResult& vision, const CollisionRes
     // ── Priority 1: Front blocked → reverse ──────────────────────────────
     if (collision.front_blocked) {
         if (collision.danger_rear) {
-            // Boxed in — full stop
+            // Boxed in - full stop
             cmd.mode = MODE_STOP;
             cmd.linear_speed = 0.0f;
             cmd.turn_rate = 0.0f;
@@ -396,9 +396,9 @@ static DriveCommand compute_drive(const VisionResult& vision, const CollisionRes
 
         // Speed based on proximity (more red pixels = closer = slower approach)
         if (vision.target_size > 500) {
-            cmd.linear_speed = SPEED_SLOW;   // Close — slow down
+            cmd.linear_speed = SPEED_SLOW;   // Close - slow down
         } else {
-            cmd.linear_speed = SPEED_FULL;   // Far — full speed
+            cmd.linear_speed = SPEED_FULL;   // Far - full speed
         }
 
         // Slow down if either front sensor is in SLOW zone
@@ -415,11 +415,11 @@ static DriveCommand compute_drive(const VisionResult& vision, const CollisionRes
     cmd.linear_speed = 0.0f;
 
     if (target_lost_count > SEARCH_TIMEOUT) {
-        // Aggressive search — alternate direction
+        // Aggressive search - alternate direction
         cmd.turn_rate = ((target_lost_count / 50) % 2 == 0) ? TURN_SEARCH : -TURN_SEARCH;
         cmd.linear_speed = SPEED_SLOW;  // Move while searching
     } else {
-        // Normal search — slow rotate in one direction
+        // Normal search - slow rotate in one direction
         cmd.turn_rate = TURN_SEARCH;
     }
 
@@ -456,7 +456,7 @@ int main()
     sleep_ms(500);
 
     printf("\n========================================\n");
-    printf("  Rover Phase 3 — Sensor Fusion\n");
+    printf("  Rover Phase 3 - Sensor Fusion\n");
     printf("  Camera + ToF + State Machine\n");
     printf("========================================\n\n");
     stdio_flush();
@@ -493,7 +493,7 @@ int main()
     stdio_flush();
 
     if (!init_all_tof()) {
-        printf("[WARN] Not all ToF sensors initialized — running with what we have\n");
+        printf("[WARN] Not all ToF sensors initialized - running with what we have\n");
         stdio_flush();
     }
 

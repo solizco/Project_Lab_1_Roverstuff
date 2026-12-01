@@ -7,12 +7,12 @@
 // ── Detection parameters (from Finn's v3, do not change without re-testing) ──
 //
 // FILTER_SETTLE_MS: Time for TCS3200 output to stabilize after S2/S3 change.
-//                  Finn uses 40ms — old C++ used 30ms which caused noisy reads.
+//                  Finn uses 40ms - old C++ used 30ms which caused noisy reads.
 // LED_WARMUP_MS:   Ensure LEDs are at full brightness before first read.
 // PULSE_TIMEOUT_US: Max wait per pulse edge before declaring sensor dead.
-//                  Finn uses 200ms — old C++ used 50ms causing false errors.
+//                  Finn uses 200ms - old C++ used 50ms causing false errors.
 // PULSES_TO_COUNT:  Number of HIGH→LOW transitions timed per channel read.
-// SAMPLES:          Reads per channel — averaged to suppress jitter.
+// SAMPLES:          Reads per channel - averaged to suppress jitter.
 // CLEAR_PRESENT_MAX: CLEAR period threshold. Higher period = less light =
 //                  no ball blocking the sensor. Tuned by Finn at 600us.
 // DOMINANT_RATIO:  dominant_period / runner_up_period must be < this.
@@ -29,7 +29,7 @@ static const int32_t CLEAR_PRESENT_MAX  = 600;
 static const float   DOMINANT_RATIO     = 0.80f;
 static const int32_t MIN_ABS_GAP        = 125;
 
-// CAL multipliers — all 1.0 until calibration data is collected on the field.
+// CAL multipliers - all 1.0 until calibration data is collected on the field.
 // To calibrate: point sensor at each ball color, note the raw period for the
 // dominant channel, and scale so all three "dominant when dominant" reads match.
 static const float CAL_RED   = 1.0f;
@@ -87,7 +87,7 @@ static int32_t avg_channel(int s2_val, int s3_val) {
     int32_t total = 0;
     for (int i = 0; i < SAMPLES; i++) {
         int32_t val = read_pulse_train(s2_val, s3_val);
-        if (val < 0) return -1;   // timeout — propagate error
+        if (val < 0) return -1;   // timeout - propagate error
         total += val;
     }
     return total / SAMPLES;
@@ -126,7 +126,7 @@ BallColor color_sensor_read() {
 
     // Propagate sensor errors
     if (ch.red < 0 || ch.green < 0 || ch.blue < 0 || ch.clear < 0) {
-        printf("[COLOR] ERROR — sensor timeout (check wiring, LED power)\n");
+        printf("[COLOR] ERROR - sensor timeout (check wiring, LED power)\n");
         stdio_flush();
         return COLOR_ERROR;
     }
@@ -135,7 +135,7 @@ BallColor color_sensor_read() {
            (long)ch.red, (long)ch.green, (long)ch.blue, (long)ch.clear);
     stdio_flush();
 
-    // Presence check — high CLEAR period means no ball is blocking the sensor.
+    // Presence check - high CLEAR period means no ball is blocking the sensor.
     // Finn's threshold: CLEAR > 600us → NONE.
     if (ch.clear > CLEAR_PRESENT_MAX) {
         printf("[COLOR] NONE (CLEAR=%ld > %ld)\n",
@@ -144,7 +144,7 @@ BallColor color_sensor_read() {
         return COLOR_NONE;
     }
 
-    // Apply CAL multipliers (currently all 1.0 — tune on field if needed).
+    // Apply CAL multipliers (currently all 1.0 - tune on field if needed).
     // Multiplying period by CAL scales apparent brightness:
     // a CAL < 1.0 makes a channel appear brighter (shorter effective period).
     float r = (float)ch.red   * CAL_RED;

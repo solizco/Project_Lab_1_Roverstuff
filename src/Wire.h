@@ -7,7 +7,7 @@
 //   beginTransmission(), write(), endTransmission(),
 //   requestFrom(), read(), begin()
 //
-// Internal tx/rx buffers are 32 bytes — enough for all sensor register
+// Internal tx/rx buffers are 32 bytes - enough for all sensor register
 // reads/writes the Pololu drivers perform (largest is ~14 bytes).
  
 #include <cstdint>
@@ -132,7 +132,7 @@ private:
 
 
 // Global Wire instance expected by Pololu libraries.
-// Points to i2c0 by default — same bus used by the sensors.
+// Points to i2c0 by default - same bus used by the sensors.
 // main.cpp calls Wire0.begin() to actually initialize the hardware;
 // this global just satisfies the constructor reference in VL53L0X/VL53L1X.
 #include "hardware/i2c.h"

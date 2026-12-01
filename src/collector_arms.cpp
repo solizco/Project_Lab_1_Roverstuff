@@ -36,7 +36,7 @@ static void set_both_angle(int angle) {
 }
 
 void arms_init() {
-    // Both pins share slice 0 — configure channels before enabling
+    // Both pins share slice 0 - configure channels before enabling
     gpio_set_function(ARM_PIN_A, GPIO_FUNC_PWM);
     slice_a = pwm_gpio_to_slice_num(ARM_PIN_A);
     chan_a  = pwm_gpio_to_channel(ARM_PIN_A);

@@ -11,7 +11,7 @@
 // CONFIRM_READS: consecutive matching reads required to lock in a color.
 // EMPTY_LIMIT:   consecutive NONE reads before identify() gives up.
 // LOOP_DELAY_MS: pause between color reads (sensor itself takes ~1.5s per call).
-// BALL_DWELL_MS: time after feeder fires before stopping flywheels —
+// BALL_DWELL_MS: time after feeder fires before stopping flywheels -
 //               gives ball time to fully clear the flywheel gap at cruise speed.
 static const int     CONFIRM_READS  = 4;
 static const int     EMPTY_LIMIT    = 8;
@@ -65,7 +65,7 @@ BallColor ball_handler_identify() {
 
     while (true) {
         if (++reads > MAX_READS) {
-            printf("[BH] No confirmed color after %d reads — giving up\n", MAX_READS);
+            printf("[BH] No confirmed color after %d reads - giving up\n", MAX_READS);
             stdio_flush();
             s_last_color = COLOR_UNKNOWN;
             break;
@@ -76,12 +76,12 @@ BallColor ball_handler_identify() {
         // ── Sensor failure ────────────────────────────────────────────────────
         if (color == COLOR_ERROR) {
             if (++error_count >= ERROR_LIMIT) {
-                printf("[BH] SENSOR ERROR x%d — giving up (check wiring)\n", ERROR_LIMIT);
+                printf("[BH] SENSOR ERROR x%d - giving up (check wiring)\n", ERROR_LIMIT);
                 stdio_flush();
                 s_last_color = COLOR_ERROR;
                 break;
             }
-            printf("[BH] SENSOR ERROR — check wiring. Retrying in 1s\n");
+            printf("[BH] SENSOR ERROR - check wiring. Retrying in 1s\n");
             stdio_flush();
             sleep_ms(1000);
             continue;
@@ -94,7 +94,7 @@ BallColor ball_handler_identify() {
             printf("[BH] NONE  empty=%d/%d\n", empty_count, EMPTY_LIMIT);
             stdio_flush();
             if (empty_count >= EMPTY_LIMIT) {
-                printf("[BH] No ball detected after %d cycles — exiting\n",
+                printf("[BH] No ball detected after %d cycles - exiting\n",
                        EMPTY_LIMIT);
                 stdio_flush();
                 s_last_color = COLOR_NONE;
@@ -104,7 +104,7 @@ BallColor ball_handler_identify() {
             continue;
         }
 
-        // A ball is present — reset empty counter
+        // A ball is present - reset empty counter
         empty_count = 0;
 
         // ── Ambiguous reading ─────────────────────────────────────────────────
@@ -128,18 +128,18 @@ BallColor ball_handler_identify() {
         stdio_flush();
 
         if (streak >= CONFIRM_READS) {
-            printf("[BH] *** CONFIRMED %s — storing, disabling sensor LED for transit ***\n",
+            printf("[BH] *** CONFIRMED %s - storing, disabling sensor LED for transit ***\n",
                    color_name(color));
             stdio_flush();
             s_last_color = color;
-            gpio_put(COLOR_PIN_LED, 0);  // kill sensor LED — no stray reads during transit
+            gpio_put(COLOR_PIN_LED, 0);  // kill sensor LED - no stray reads during transit
             break;
         }
 
         sleep_ms(LOOP_DELAY_MS);
     }
 
-    printf("[BH] ====== ball_handler_identify() done — stored: %s ======\n\n",
+    printf("[BH] ====== ball_handler_identify() done - stored: %s ======\n\n",
            color_name(s_last_color));
     stdio_flush();
     return s_last_color;
@@ -154,7 +154,7 @@ BallColor ball_handler_identify() {
 //
 // If no confirmed color is stored, closes chamber and returns without firing.
 void ball_handler_fire() {
-    printf("[BH] ====== ball_handler_fire() start — color: %s ======\n",
+    printf("[BH] ====== ball_handler_fire() start - color: %s ======\n",
            color_name(s_last_color));
     stdio_flush();
 
@@ -162,14 +162,14 @@ void ball_handler_fire() {
 
     if (s_last_color == COLOR_NONE || s_last_color == COLOR_UNKNOWN ||
         s_last_color == COLOR_ERROR) {
-        printf("[BH] No confirmed ball — closing chamber and skipping fire\n");
+        printf("[BH] No confirmed ball - closing chamber and skipping fire\n");
         stdio_flush();
         feeder_close_chamber();
         return;
     }
 
     if (s_last_color == COLOR_RED) {
-        printf("[BH] RED — spinning up 6500ms then firing\n"); stdio_flush();
+        printf("[BH] RED - spinning up 6500ms then firing\n"); stdio_flush();
         flywheels_spinup(6500);          // proven working sequence, extended spin-up
         feeder_close_chamber();
         sleep_ms(BALL_DWELL_MS);
