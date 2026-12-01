@@ -4,6 +4,8 @@ Firmware for an autonomous soccer rover built for ECE 3331 (Project Lab) at Texa
 
 Everything runs on a single Raspberry Pi Pico 2 (RP2350), written in C/C++ on the Pico SDK.
 
+The full design write-up (mechanical design, H-bridge motor driver, vision and sensor algorithms, testing results, budget and bill of materials) is in the team's [final technical report](docs/ECE3331_Final_Report.pdf).
+
 ---
 
 ## Features
@@ -83,6 +85,8 @@ The ToF sensors share one I2C bus. At boot, each one is released from reset in t
 │   └── camera_blob_test.cpp    # Stand-alone camera test (phase1b_blob target)
 ├── tools/
 │   └── vision_visualizer.py    # PC viewer for the camera test
+├── docs/
+│   └── ECE3331_Final_Report.pdf # Final technical report (design, testing, budget, BOM)
 ├── archive/                    # Earlier phases and bring-up programs (not built)
 ├── libs/
 │   ├── Arducam_Mega/           # Arducam Mega camera library
